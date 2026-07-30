@@ -1,0 +1,13 @@
+cores: 1
+runtime-source-cache-path: ".snakemake-cache/runtime-source-cache"
+default-resources:
+  tmpdir: ".snakemake-tmp"
+shared-fs-usage:
+  - input-output
+  - persistence
+  - software-deployment
+  - software-deployment-cache
+  - sources
+  - storage-local-copies
+printshellcmds: true
+nolock: true

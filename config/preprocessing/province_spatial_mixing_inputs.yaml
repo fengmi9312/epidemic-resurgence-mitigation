@@ -1,0 +1,34 @@
+province_preprocessing:
+  dataset:
+    name: "province_spatial_mixing_inputs"
+    schema_version: "1.0"
+    version: "v1"
+  inputs:
+    mobility_dir: "data_assets/raw/data_mainland_provinces_202411_20260717_164027"
+    population_csv: "data_assets/raw/nbs_mainland_province_population_2024_20260717_173608/province_population.csv"
+  processing:
+    scope: "all_mainland_province_level_units"
+    rank_data_type: "provincerank"
+    mobility_period: "2024-11-01/2024-11-30"
+    expected_observation_days: 30
+    probability_scale_factor: 56137.0
+    probability_scale_assumption: "Reuse the city baseline conversion without silent province-level recalibration; treat as a sensitivity parameter in later experiments."
+    min_fij: 0.0
+    unobserved_pair_policy: "zero"
+    missing_day_policy: "Average each directed pair over jointly observed move-in/move-out days; do not impute missing days as zero."
+    effective_density_mode: "uniform"
+    effective_density_value: 1.0
+    population_scope_note: "The 31 NBS province rows exclude active servicemen; do not allocate the 200 (10k persons) national-minus-province difference across provinces."
+  profiles:
+    complete:
+      mode: "all_31_mainland_province_level_units"
+    smoke:
+      mode: "top_population"
+      city_count: 6
+  outputs:
+    complete_workbook: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/complete.xlsx"
+    complete_metadata: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/complete.metadata.json"
+    smoke_workbook: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/smoke.xlsx"
+    smoke_metadata: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/smoke.metadata.json"
+    complete_validation: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/complete.validation.json"
+    smoke_validation: "data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/v1/smoke.validation.json"

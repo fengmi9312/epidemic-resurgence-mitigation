@@ -1,0 +1,51 @@
+age_region_preprocessing:
+  dataset:
+    name: "age_region_mixing_inputs"
+    schema_version: "3.0"
+    version: "v3"
+  inputs:
+    contact_dir: "data_assets/raw/contact_by_age/contact_matrices_152_countries"
+    population_workbook: "data_assets/raw/population_by_age/WPP2019_POP_F07_1_POPULATION_BY_AGE_BOTH_SEXES.xlsx"
+  processing:
+    population_reference_year: 2015
+    contact_variants:
+      - "published"
+      - "reciprocal"
+    default_contact_variant: "reciprocal"
+    output_age_labels:
+      - "0-9"
+      - "10-19"
+      - "20-29"
+      - "30-39"
+      - "40-49"
+      - "50-59"
+      - "60-69"
+      - "70+"
+    setting_order:
+      - "home"
+      - "school"
+      - "work"
+      - "other"
+    all_locations_consistency_atol: 1.0e-12
+    reciprocity_rtol: 1.0e-12
+    reciprocity_atol: 1.0e-8
+    expected_contact_region_count: 152
+    expected_matched_region_count: 150
+    expected_excluded_regions:
+      - "Andorra"
+      - "Monaco"
+  profiles:
+    complete:
+      mode: "all_contact_regions_with_wpp_population"
+    smoke:
+      mode: "explicit_regions"
+      regions:
+        - "China"
+        - "Mozambique"
+  outputs:
+    complete_npz: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.npz"
+    complete_metadata: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.metadata.json"
+    smoke_npz: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.npz"
+    smoke_metadata: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.metadata.json"
+    complete_validation: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.validation.json"
+    smoke_validation: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.validation.json"

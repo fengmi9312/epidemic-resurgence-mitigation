@@ -1,0 +1,28 @@
+preprocessing:
+  dataset:
+    name: "spatial_mixing_inputs"
+    schema_version: "1.0"
+    version: "v1"
+  inputs:
+    mobility_dir: "data_assets/raw/data_mainland_partition_202411_20260410_1702"
+    population_csv: "data_assets/raw/population_data/population_records_only_city.csv"
+    coordinate_csv: "data_assets/raw/city_centers/prefecture_level_city_centers.csv"
+    built_up_area_xls: "data_assets/raw/built_up_area/2024年城市建设统计年鉴.xls"
+  processing:
+    scope: "prefecture_only"
+    probability_scale_factor: 56137.0
+    min_fij: 0.0
+    unobserved_pair_policy: "zero"
+  profiles:
+    complete:
+      mode: "all_matched_cities"
+    smoke:
+      mode: "top_population"
+      city_count: 6
+  outputs:
+    complete_workbook: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/complete.xlsx"
+    complete_metadata: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/complete.metadata.json"
+    smoke_workbook: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/smoke.xlsx"
+    smoke_metadata: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/smoke.metadata.json"
+    complete_validation: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/complete.validation.json"
+    smoke_validation: "data_assets/processed/spatial_mixing_inputs/direct_formula/v1/smoke.validation.json"

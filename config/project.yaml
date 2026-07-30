@@ -1,0 +1,12 @@
+project:
+  name: "Analysis of Second-Wave Dynamics"
+  architecture_stage: "research-workflow-parameterized"
+  description: "Reproducible research workflow for second-wave dynamics analysis."
+
+runtime:
+  analysis_python: ".\\.conda-env\\python.exe"
+  snakemake_python: ".\\.snakemake-env\\python.exe"
+
+reproducibility:
+  seed: 20260705
+  deterministic: true
