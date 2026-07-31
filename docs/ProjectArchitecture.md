@@ -1,38 +1,28 @@
 # Project Architecture
 
 This opening section records the repository as it exists now. The project is at
-the data-preprocessing and model/function-testing stage; formal smoke runs and
-experiments have not yet been implemented.
+the data-preprocessing, model/function-testing, and notebook-analysis stage;
+formal experiments have not yet been implemented.
 
 ## Current research flow
 
 ```mermaid
 flowchart LR
     Src["src reusable scientific code"] --> Tests["tests function and model checks"]
-    Tests --> Notebooks["notebooks parameter exploration"]
-    Notebooks --> Smoke["smoke_tests miniature parameters"]
-    Smoke --> Experiments["experiments formal runs"]
+    Src --> Notebooks["notebooks parameter exploration"]
+    Tests --> Experiments["experiments formal runs"]
+    Notebooks --> Experiments
 ```
 
-The future smoke and formal experiment stages will use the same Snakefile and
-scientific implementation, differing only in YAML parameters and output scope.
-At present `smoke_tests/` and `experiments/` are peer-level placeholders; pytest
-is the active model and function validation layer.
+Pytest is the active software-validation layer. Small scientific runs, when
+needed, use explicitly named parameters in the normal notebook or experiment
+workflow; the project has no independent smoke-test layer.
 
 ## Current data flow
 
 ```mermaid
 flowchart LR
-    PartitionAcquisition["Baidu partition and other model inputs"] --> ModelRaw["model-input raw snapshots"]
-    ModelRaw --> Preprocessing["data_pipeline/preprocessing"]
-    Preprocessing --> Complete["spatial complete.xlsx"]
-    Complete --> Validation["data_pipeline/validation"]
-    Validation --> Smoke["spatial smoke.xlsx"]
-    Complete --> Loader["src/data_loaders"]
-    Smoke --> Loader
-    ProvinceAcquisition["Baidu 31-province acquisition"] --> ProvinceRaw["independent province raw snapshot"]
-    NBSPopulationAcquisition["NBS table 2-5 acquisition"] --> NBSPopulationRaw["independent 2024 province population snapshot"]
-    AgeInputAcquisition["manual pinned Prem/WPP acquisition"] --> PremRaw["Prem 152-region setting contact workbooks"]
+    AgeInputAcquisition["pinned Prem/WPP acquisition"] --> PremRaw["Prem 152-region setting contact workbooks"]
     AgeInputAcquisition --> WPPRaw["WPP 2019 age population workbook"]
     PremRaw --> AgePreprocessing["age-region preprocessing"]
     WPPRaw --> AgePreprocessing
@@ -41,40 +31,41 @@ flowchart LR
     AgeValidation --> AgeSmoke["smoke.npz: China and Mozambique"]
     AgeComplete --> Loader
     AgeSmoke --> Loader
+    IFRAcquisition["pinned Levin 2020 XML acquisition"] --> IFRRaw["source XML and provenance"]
+    IFRRaw --> IFRPreprocessing["integer-age and WPP five-year IFR curves"]
+    IFRPreprocessing --> IFRValidation["IFR validation receipt"]
+    LifeAcquisition["WHO + Taiwan MOI + Hong Kong C&SD 2019 life tables"] --> LifeRaw["JSON, XLSX, PDF, and provenance"]
+    LifeRaw --> LifePreprocessing["country anchors + 18 source-age + 8 model-age YLL weights"]
+    WPPRaw --> LifePreprocessing
+    IFRPreprocessing --> LifePreprocessing
+    LifePreprocessing --> LifeValidation["life expectancy/YLL validation receipt"]
 ```
 
 The retained workflow implementation is `workflow/rules/data.smk`. It builds
-and validates the city and province spatial-mixing workbooks and the Prem/WPP
-age-region catalogue, then derives and validates each smoke product. Acquisition
-is not currently scheduled by Snakemake.
+and validates the Prem/WPP age-region catalogue, Levin IFR curves, and
+life-expectancy/YLL weights, then
+derives and validates the age-region smoke product. Live acquisition is not
+scheduled by Snakemake. The retired city/province spatial-contact raw and
+processed assets, acquisition/preprocessing code, configurations, workflow
+snapshot, and focused tests are preserved locally under
+`archive/spatial_contacts_20260731/`.
+The retired residence-density, double-sided contact, and left-sided contact
+closure implementations, tests, and dependent validation notebooks are
+preserved under `archive/retired_closure_strategies_20260801/` and are not part
+of the active import or test surface.
 
 ## Current code ownership
 
 - `src/models/` contains stateful epidemic dynamics, contact construction,
   intervention parameterization, and application of already selected controls.
-  The closure mechanisms expose separate, explicit APIs:
-  - `_mixins/closure_residence.py` implements `ResidenceClosureMixin`; the
-    public `nm_sir_residence_closure` class lives in
-    `sir_residence_closure_model.py`. Its parameter-mapping method
-    `calc_param_from_residence_closure_strategy` acts on activity-location
-    effective density before reconstructing contacts,
-    \(C(c)=R^\mathsf{T}\operatorname{diag}((1-c)\odot d)R\).
-  - `_mixins/closure_contact.py` implements `ContactClosureMixin`; the public
-    `nm_sir_contact_closure` class lives in `sir_contact_closure_model.py`. Its
-    parameter-mapping method `calc_param_from_contact_closure_strategy` acts
-    directly on a baseline contact matrix,
-    \(C(c)=D(1-c)C_0D(1-c)\), where \(D(1-c)=\operatorname{diag}(1-c)\).
-  - `_mixins/closure_contact_left.py` implements
-    `LeftContactClosureMixin`; the public `nm_sir_left_contact_closure` class
-    lives in `sir_left_contact_closure_model.py`. Its parameter-mapping method
-    `calc_param_from_left_contact_closure_strategy` scales only the first
-    matrix index,
-    \(C(c)=D(1-c)C_0=(1-c)[:,\mathrm{None}]\odot C_0\).
+  `src.models` exports the open baseline `nm_sir` plus exactly two active NPI
+  models:
   - `_mixins/age_region_contacts.py` prepares one country's age groups from the
     four Prem setting matrices in the fixed order `home`, `school`, `work`,
     `other`; its dimension follows the validated input (eight groups in active
-    v3 and sixteen in legacy v2). `_mixins/closure_age_region.py` applies one four-vector through
-    \(M(c)=\sum_s(1-c_s)M^{(s)}\); the public model is
+    v3 and sixteen in legacy v2). Each model instance selects one region.
+    `_mixins/closure_age_region.py` then applies a four-setting vector within
+    that region through \(M(c)=\sum_s(1-c_s)M^{(s)}\); the public model is
     `nm_sir_age_region_closure` in `sir_age_region_closure_model.py`.
   - `_mixins/screening.py` implements continuous group-specific screening and
     effective isolation. The public `nm_sir_age_region_screening` class lives in
@@ -90,14 +81,10 @@ is not currently scheduled by Snakemake.
     step; calendar-time changes for existing infection cohorts need a different
     history model. Population-weighted capacity constraints such as
     \(p^\mathsf{T}\nu=T\) remain in external optimization problems.
-  The residence model is therefore for activity-location controls. The two
-  direct-contact models provide, respectively, double-sided pair scaling and
-  left-sided row scaling for group-indexed controls. Because the left-sided
-  transform is not invariant to matrix transposition, callers must verify what
-  the first contact-matrix index represents before interpreting the strategy.
-  Optimization problems and experiments call the relevant parameter-mapping
-  method directly. Time-stepped live simulations instead use the corresponding
-  explicit `set_*_closure` / `clear_*_closure` pair.
+  The generic `nm_sir` and its contact-input helpers do not expose an NPI.
+  Optimization problems and experiments call one of the two retained
+  parameter mappings directly. Time-stepped live simulations use the retained
+  model's explicit setting-closure or screening setter.
 - `src/final_state/` owns model-independent terminal-state prediction across
   arbitrary terminal-separated phases, explicit `EpidemicState` snapshots,
   immutable per-phase `FinalStateParameters`, weighted terminal summaries, and
@@ -160,8 +147,8 @@ is not currently scheduled by Snakemake.
   optimizer, so `multistart.py` does not select a backend.
 - `src/epidemiology/` contains stateless survival, generation-interval,
   transmission, immunity, allocation, final-size, growth, and calibration APIs.
-- `src/data_loaders/` validates processed workbook schemas, city alignment,
-  matrix orientation, and numerical invariants. Its age-region loader validates
+- `src/data_loaders/` retains legacy spatial-workbook loaders but the active
+  input chain uses its age-region loader, which validates
   the pickle-free NPZ plus same-stem metadata contract and selects one region by
   M49 code, canonical name, or Prem source name. The age-region dataset retains
   both the published and population-reciprocal contact-rate variants; selection
@@ -170,18 +157,8 @@ is not currently scheduled by Snakemake.
 - `src/support/` is the shared, domain-independent support package:
   `numerics.py` contains deterministic scalar solvers, while `utilities.py`
   contains small collection, integer-splitting, and history-index helpers.
-- `data_pipeline/acquisition/` contains the external-source entry points.
-  `acquire_baidu_migration.py` owns the shared Baidu request, parsing,
-  flattening, and monthly-run implementation;
-  `acquire_baidu_province_migration.py` builds an isolated snapshot for all 31
-  mainland province-level units with `api_dt=province`. This live acquisition
-  is manual; its snapshot is consumed by the province-level spatial-mixing
-  builder only after its path is pinned in configuration.
-  `acquire_nbs_province_population.py` preserves China Statistical Yearbook
-  2025 table 2-5 and publishes its verified 2024 transcription as a separate
-  31-province population snapshot. It is joined to the province migration
-  snapshot by six-digit code and does not replace the city-level population
-  input. `acquire_age_region_inputs.py` restores the fixed Prem 2017 S1 Dataset
+- `data_pipeline/acquisition/` contains three active external-source entry points.
+  `acquire_age_region_inputs.py` restores the fixed Prem 2017 S1 Dataset
   ZIP and WPP 2019 POP/7-1 workbook used by the age-region chain. It extracts
   only the ten required Prem workbooks, verifies all eleven inputs against
   pinned SHA-256 values, preserves retrieval receipts, and refuses to overwrite
@@ -189,57 +166,27 @@ is not currently scheduled by Snakemake.
   before a byte-preserving archived snapshot and a commit-pinned fallback in
   the Prem author repository; the current 723 MB UN WPP2019 archive remains the
   canonical source location recorded in provenance.
-- `data_assets/raw/` is the acquisition landing area. Timestamped Baidu
-  directories are independent snapshots and are not silently overwritten or
-  mixed, because the upstream service may return different data on a later run.
+  `acquire_infection_fatality_rate.py` retrieves the pinned Levin 2020 full-text
+  XML from Europe PMC and validates its hash, identifiers, title, formula, and
+  reported age range before atomic publication.
+  `acquire_life_expectancy.py` retrieves canonical-content-pinned WHO 2019
+  both-sex life tables plus byte-pinned official Taiwan and Hong Kong fallbacks.
+  It validates source structure and publishes all four files atomically.
+- `data_assets/raw/` contains only the active Prem contact, WPP population,
+  Levin IFR, and life-table source datasets. Acquisition refuses to overwrite
+  them silently.
 - `tests/` contains fast synthetic pytest checks; `notebooks/` is reserved for
   exploratory parameter work.
-- `notebooks/validation/20260716_complete_closure_r0_grid.{py,ipynb}` is the
-  current 31-province exploratory closure grid. For each of the 10 R0 values
-  and 10 population-weighted closure budgets, it explicitly snapshots model
-  state, embeds each candidate closure matrix in complete phase parameters,
-  constructs a solver-independent closure problem, and sends it to the generic
-  SciPy backend from one uniform and four random feasible initial strategies. It then retains the
-  successful run with the smallest independently evaluated objective. Its outputs live under
-  `outputs/notebook_outputs/province_closure_r0_grid/`, including pair-level,
-  province-level, and per-start results. The `.py` percent-format notebook and
-  the `.ipynb` version contain the same clean cells.
-- `notebooks/validation/20260719_two_province_closure_grid.{py,ipynb}` is a
-  configurable two-province diagnostic. It conditions and renormalizes the
-  selected 2 x 2 residence subsystem, recalibrates its open baseline to one
-  target R0, and directly evaluates all `101 x 101` independent closure pairs
-  without a budget constraint or optimizer. Its grid data, heatmap, and 3D
-  surface are written under
-  `outputs/notebook_outputs/two_province_closure_grid/`.
-- `notebooks/validation/20260719_synthetic_two_province_contact_grid.{py,ipynb}`
-  is the corresponding theoretical strong-mixing residence-closure diagnostic.
-  It uses the real Guangdong and Shandong population and density inputs with the
-  deliberately specified residence matrix `[[0.8, 0.4], [0.2, 0.6]]`. The
-  percent-format validation evaluates the unconstrained `101 x 101` grid and
-  runs box-aware iRprop+ once from `(1, 1)` using the same NumPy final-state
-  objective. Its comparison tables, grids, heatmaps, and 3D surfaces live under
-  `outputs/notebook_outputs/synthetic_two_province_contact_grid/`; the plots
-  distinguish the grid minimum from the optimizer result.
-- `notebooks/validation/20260721_synthetic_two_province_contact_closure_grid.py`
-  is the controlled comparison using the identical two-province open baseline,
-  R0 calibration, grid, optimizer, plots, and exports. Its only scientific
-  change is the direct contact intervention
-  `C(c) = D(1-c) C0 D(1-c)` supplied by `nm_sir_contact_closure`. Outputs are
-  isolated under
-  `outputs/notebook_outputs/synthetic_two_province_contact_closure_grid/`.
-- `notebooks/validation/20260724_synthetic_two_province_left_contact_closure_grid.py`
-  repeats that validation with the single-sided target-group transformation
-  `C(c) = D(1-c) C0` supplied by `nm_sir_left_contact_closure`. It retains the
-  same `101 x 101` grid, one iRprop+ start, plots, and table exports, with
-  outputs isolated under
-  `outputs/notebook_outputs/synthetic_two_province_left_contact_closure_grid/`.
+- Validation notebooks that imported the three retired closure models are
+  archived with those models under
+  `archive/retired_closure_strategies_20260801/notebooks/validation/`.
 - `notebooks/validation/20260722_china_age_region_closure_slices.py` validates
   the four-setting China age model on three pairwise `101 x 101` planes. Home
   closure and one of school, work, or other closure are fixed at zero while the
   remaining two coordinates vary; every controlled first phase is followed by
   a fully reopened phase. The three second-final heatmaps share one color scale,
   and their grids and minima are written under
-  `outputs/notebook_outputs/china_age_region_closure_slices/`.
+  `notebooks/outputs/china_age_region_closure_slices/`.
 - `notebooks/validation/20260729_us_age_region_closure_direct.py` uses the
   current eight-age-group United States catalogue to optimize school and other
   closure while home and work closure remain zero. Original, globally oriented
@@ -247,7 +194,7 @@ is not currently scheduled by Snakemake.
   cumulative second-final objective. An independent `101 x 101` grid checks the
   returned value and supplies the heatmap; the optimization audit, grid, and
   figure are written under
-  `outputs/notebook_outputs/us_age_region_closure_direct/`.
+  `notebooks/outputs/us_age_region_closure_direct/`.
 - `notebooks/validation/20260729_us_age_region_fixed_contact_budget_grid.py`
   keeps home open and fixes the population-weighted contact reduction allocated
   across school, work, and other. On a `51 x 51` baseline-R0 and budget grid it
@@ -261,7 +208,7 @@ is not currently scheduled by Snakemake.
   feasible capped-simplex DIRECT map is the failure fallback. Four outcome
   heatmaps, the policy-difference and outcome-difference heatmaps, representative
   baseline-R0 budget-response curves, policies, solver audits, and arrays are written under
-  `outputs/notebook_outputs/us_age_region_fixed_contact_budget_grid/`.
+  `notebooks/outputs/us_age_region_fixed_contact_budget_grid/`.
 - `notebooks/validation/20260730_us_age_region_first_opt_buffer_vaccination.py`
   consumes that archived `51 x 51` first-opt grid without rerunning closure
   optimization. It recomputes the eight age-specific first-wave and fully
@@ -286,7 +233,7 @@ is not currently scheduled by Snakemake.
   total, its three-setting allocation, the buffer terminal state, and the final
   state after buffer removal, together with age-specific tables, solver audits,
   vaccine allocations, and compressed arrays under
-  `outputs/notebook_outputs/us_age_region_first_opt_buffer_vaccination/`.
+  `notebooks/outputs/us_age_region_first_opt_buffer_vaccination/`.
 - `notebooks/validation/20260729_us_age_region_fixed_contact_budget_deaths.py`
   keeps the same United States eight-age-group contact-budget experiment but
   changes the external objectives to expected COVID-19 deaths. Pre-vaccine
@@ -297,7 +244,38 @@ is not currently scheduled by Snakemake.
   full reopening, cross-evaluates mortality and infection burden, and exports
   IFR provenance, policies, solver audits, arrays, closure heatmaps, and death
   heatmaps under
-  `outputs/notebook_outputs/us_age_region_fixed_contact_budget_deaths/`.
+  `notebooks/outputs/us_age_region_fixed_contact_budget_deaths/`.
+- `notebooks/validation/20260731_us_age_region_three_strategy_two_npi_objectives.py`
+  is the unified United States policy-path comparison. It keeps the
+  transmission model at eight age groups while representing screening with
+  four paired policy bands (`0-19`, `20-39`, `40-59`, and `60+`); closure keeps
+  home open and controls school, work, and other. A generic capped-simplex map
+  applies an exact NPI-specific normalized resource equality to either the
+  three-dimensional closure space or four-dimensional screening space. For
+  cumulative infections, expected deaths, and undiscounted expected YLL, the
+  notebook compares a path-aware fixed-budget NPI followed by direct reopening,
+  a first-wave-optimal NPI followed by minimum susceptible-targeted
+  vaccination to `R_eff <= 1`, and a first-wave-optimal NPI followed by an
+  unconstrained same-family buffer and complete reopening. Death and YLL
+  weights are evaluated on WPP five-year ages before aggregation to the eight
+  model groups; YLL uses the United States 2019 period-life-table anchors.
+  Cached age-specific states support objective cross-evaluation without
+  rerunning the model. The full experiment uses a `50 x 50` grid with normalized
+  NPI total on the horizontal axis (`0` to `1`) and baseline R0 on the vertical
+  axis (`1.1` to `10`). For every NPI and
+  objective pair, it writes the four first-opt/second-opt fixed-grid figures
+  and the seven vaccination/buffer diagnostic figures used by the two reference
+  notebooks, together with tidy policy, downstream-action, outcome, optimizer,
+  and age-specific audits plus compressed arrays. Results are written under
+  `notebooks/outputs/us_age_region_three_strategy_two_npi_objectives/`;
+  optional quick-run artifacts use its `quick/` subdirectory. Long full runs may be
+  split deterministically by NPI and objective with `ASWD_NPI_FILTER`,
+  `ASWD_OBJECTIVE_FILTER`, and `ASWD_SHARD_NAME`. The former six-way shard merger
+  has been retired to
+  `archive/scripts_20260801/merge_unified_npi_shards.py`; there is no active
+  repository-level `scripts/` layer. Closure and screening NPI totals remain
+  within-family normalizations and are not interpreted as cross-mechanism cost
+  equivalences.
 - `notebooks/validation/20260727_synthetic_two_group_screening_grid.py` is the
   exact two-group screening-allocation diagnostic. It evaluates the full
   `101 x 101` landscape in both screening-intensity and groupwise
@@ -311,7 +289,7 @@ is not currently scheduled by Snakemake.
   outcome-fair representatives. Grids, fixed-total comparisons, optimizer
   audits, fitted relations, representative policies, diagnostics, and figures
   are written under
-  `outputs/notebook_outputs/synthetic_two_group_screening_valley/`.
+  `notebooks/outputs/synthetic_two_group_screening_valley/`.
 - `notebooks/validation/20260727_china_sixteen_age_group_screening_valley.py`
   extends the exact two-phase screening workflow to the China 2015 population
   and reciprocal Prem contact inputs with 16 age groups. Scrambled Sobol
@@ -321,7 +299,7 @@ is not currently scheduled by Snakemake.
   constrained searches characterize that set and select minimum-intensity and
   fairness-oriented representatives. Auditable tables, arrays, diagnostics,
   and plots are written under
-  `outputs/notebook_outputs/china_sixteen_age_group_screening_valley/`.
+  `notebooks/outputs/china_sixteen_age_group_screening_valley/`.
 
 The active model-to-objective boundary is:
 
@@ -329,18 +307,10 @@ The active model-to-objective boundary is:
 flowchart LR
     Model["src/models state and NPI parameterization"] --> State["explicit EpidemicState"]
     Model --> OpenParameters["open FinalStateParameters: T, effective infectiousness, memory"]
-    OpenParameters --> ResidenceClosure["residence_closure: change activity-location density"]
-    OpenParameters --> ContactClosure["contact_closure: D(1-c) C D(1-c)"]
-    OpenParameters --> LeftContactClosure["left_contact_closure: D(1-c) C"]
     OpenParameters --> AgeRegionClosure["age_region_closure: scale home, school, work, other"]
     OpenParameters --> AgeRegionScreening["age_region_screening: shorten active removal survival"]
-    OpenParameters --> OtherStrategy["one other NPI strategy transformation"]
-    ResidenceClosure --> ControlledParameters["controlled FinalStateParameters: any phase parameter may change"]
-    ContactClosure --> ControlledParameters
-    LeftContactClosure --> ControlledParameters
-    AgeRegionClosure --> ControlledParameters
+    AgeRegionClosure --> ControlledParameters["controlled FinalStateParameters: any phase parameter may change"]
     AgeRegionScreening --> ControlledParameters
-    OtherStrategy --> ControlledParameters
     ControlledParameters --> PhaseSequence["ordered phase parameters"]
     OpenParameters --> ReopenedParameters["reopened parameters: open T and effective infectiousness, zero memory"]
     ReopenedParameters --> PhaseSequence
@@ -441,13 +411,21 @@ public control is four-dimensional, formal studies must justify a freely
 reducible home setting, fix its bound, add a defensible cost, or model
 compensating home contacts explicitly.
 
-- `reports/` is reserved for human-authored progress reports and remains empty
-  until one is requested. Only `logs/data_pipeline/` is active now.
+- `reports/` contains human-authored progress reports. Runtime logs never live
+  there; active data logs are under `data_pipeline/logs/`.
 - `archive/` is historical reference, not an import source or active workflow
   layer.
+- `README.md` and `README.zh-CN.md` are the complete current-project entry
+  points. This file retains the detailed current architecture;
+  `docs/ProjectHistory.md` records material past decisions without becoming an
+  active specification.
+- `docs/DocumentationMaintenance.md` defines which records must change with each
+  kind of repository update. `AGENTS.md` makes that matrix mandatory for Codex
+  work.
 
-Update this current-state section whenever module ownership, data flow,
-experiment entry points, or task scheduling changes.
+Update this current-state section according to the documentation-maintenance
+matrix whenever module ownership, data flow, experiment entry points, or task
+scheduling changes.
 
 ## Superseded target-design notes
 
@@ -459,8 +437,9 @@ are historical design notes, not descriptions of the current repository.
 
 The project keeps the epidemic model implementation as durable scientific code.
 Every reproducible scientific run is defined once as an experiment module and
-is exercised through smoke, preflight, and main configurations. These stages
-share code and data-loading contracts while keeping outputs independent.
+is exercised through explicitly named parameter sets. Small validation runs,
+preflight runs, and main runs share code and data-loading contracts while
+keeping outputs independent inside the experiment-owned tree.
 
 ## Repository Layers
 
@@ -471,32 +450,31 @@ flowchart TD
     User --> Tests["tests pytest software tests"]
 
     Workflow --> Config["config paths resources parameters"]
-    Workflow --> Rules["workflow/rules data experiments smoke_tests figures qc reports provenance"]
-    Rules --> Logs["logs command records"]
-    Rules --> Outputs["outputs generated products"]
+    Workflow --> Rules["workflow/rules data experiments figures qc reports provenance"]
+    Rules --> DataLogs["data_pipeline/logs"]
+    Rules --> ExperimentLogs["experiments/logs"]
+    Rules --> ExperimentOutputs["experiments/outputs"]
 
-    Config --> ExperimentConfig["one experiment config with smoke preflight main"]
-    Rules --> ExpRunner["scripts/run_experiment.py shared by all experiment stages"]
-    Rules --> InfraSmokeRunner["scripts/run_smoke_test.py infrastructure checks"]
+    Config --> ExperimentConfig["one experiment config with named parameter sets"]
+    Rules --> ExpRunner["experiment entry point shared by all parameter sets"]
 
     ExpRunner --> Runtime["second_wave_dynamics.runtime reusable execution helpers"]
-    InfraSmokeRunner --> Runtime
 
     Runtime --> FormalExperiments["second_wave_dynamics.experiments formal experiment modules"]
-    InfraSmokeRunner --> SmokeTests["validation/smoke_tests infrastructure checks"]
 
     ExperimentConfig --> ExpRunner
     FormalExperiments --> Models["second_wave_dynamics.models model logic"]
-    SmokeTests --> Models
     Tests --> Models
 
-    Acquisition["data_pipeline/acquisition web data acquisition scripts"] --> RawData["data_assets/raw source data"]
-    RawData --> Preprocessing["data_pipeline/preprocessing spatial-mixing input builder"]
-    Preprocessing --> CompleteData["complete.xlsx"]
-    CompleteData --> DataValidation["validated complete receipt"]
-    DataValidation --> SmokeData["population-ranked smoke.xlsx"]
-    CompleteData --> Loader["src.data_loaders validated workbook loader"]
-    SmokeData --> Loader
+    Acquisition["Prem/WPP, Levin, WHO, Taiwan MOI, and Hong Kong C&SD acquisition"] --> RawData["age contacts, population, IFR, and life-table raw data"]
+    RawData --> Preprocessing["active data_pipeline/preprocessing builders"]
+    Preprocessing --> AgeData["age-region complete and smoke NPZ catalogues"]
+    Preprocessing --> IFRData["integer-age and WPP five-year IFR CSVs"]
+    Preprocessing --> LifeData["country life-expectancy and YLL-weight CSVs"]
+    AgeData --> DataValidation["age validation receipts"]
+    IFRData --> IFRValidation["IFR validation receipt"]
+    LifeData --> LifeValidation["life expectancy/YLL validation receipt"]
+    AgeData --> Loader["src.data_loaders age-region loader"]
     Loader --> FormalExperiments
 ```
 
@@ -512,80 +490,73 @@ flowchart TD
 - `src/support/` contains shared domain-independent support code:
   `numerics.py` provides deterministic bounded numerical primitives, while
   `utilities.py` provides small collection, chunking, and history-index helpers.
-- `src/second_wave_dynamics/experiments/` contains workflow-managed scientific
-  experiments. The same `execute(parameters, file_idx)` implementation serves
-  smoke, preflight, and main runs.
+- `experiments/` contains workflow-managed scientific experiment entry points,
+  outputs, and logs. Reusable scientific logic remains under `src/`; the same
+  implementation serves all explicitly named parameter sets.
 - `src/second_wave_dynamics/runtime/` contains shared execution helpers for
   writing result tables, parameter snapshots, and run metadata.
-- `data_pipeline/acquisition/` contains `acquire_baidu_migration.py`,
-  `acquire_hongheiku_population.py`, and `acquire_amap_city_centers.py` for
-  retrieving source data from external websites and APIs. These scripts are
-  not yet managed by Snakemake.
+- `data_pipeline/acquisition/` contains the pinned Prem/WPP, Levin, WHO,
+  Taiwan, and Hong Kong source
+  acquisition scripts. Live retrieval is deliberately not managed by
+  Snakemake.
 - `data_assets/raw/` is the acquisition landing area. Acquisition scripts
   write source data there, and local asset builders read their default inputs
   from the same root.
-- `data_pipeline/preprocessing/` constructs versioned, experiment-ready data
-  assets from raw acquisition outputs. The direct-formula core is shared by
-  complete and smoke profiles; it is not an independent experiment entry point.
-- `src/data_loaders/` validates processed workbook schemas, city alignment,
-  matrix orientation, and numerical invariants before returning model arrays.
-- `validation/smoke_tests/` contains infrastructure-only checks such as
-  `frametest`; experiment smoke tests do not duplicate scientific modules here.
-- `validation/studies/` contains legacy diagnostics awaiting conversion into
-  pytest checks, notebooks, or workflow-managed experiment stages.
+- `data_pipeline/preprocessing/` constructs the versioned Prem/WPP age-region
+  catalogue, Levin IFR curves, and country/age YLL weights from raw acquisition
+  outputs.
+- `src/data_loaders/` validates the processed age-region NPZ schema, alignment,
+  metadata, and numerical invariants before returning model arrays. Legacy
+  spatial loaders remain in `src/`, outside the active data pipeline.
 - `tests/` contains fast pytest checks for software correctness, including
   function-level tests for `src/epidemiology/` and interface-level tests for
-  model code.
+  model code. Test logs are under `tests/logs/`.
 - `notebooks/` contains exploratory Jupyter notebooks. Notebooks are allowed
-  for thinking and inspection, but they are not workflow contracts.
+  for thinking and inspection, but they are not workflow contracts. Their
+  generated results and logs are under `notebooks/outputs/` and
+  `notebooks/logs/`.
 
-## Spatial-mixing input preprocessing flow
+## Age, IFR, and life-expectancy input preprocessing flow
 
-`snakemake preprocessing` is the aggregate public entry point for both spatial
-resolutions. `snakemake city_preprocessing` builds
-`data_assets/processed/spatial_mixing_inputs/direct_formula/<version>/complete.xlsx`,
-while `snakemake province_preprocessing` builds
-`data_assets/processed/spatial_mixing_inputs/province_level/direct_formula/<version>/complete.xlsx`.
-Each chain validates its complete workbook, derives a deterministic
-population-ranked smoke subset, and validates `smoke.xlsx`. Smoke assets are
-never produced by duplicate scientific implementations.
+`snakemake preprocessing` is the aggregate public entry point for the active
+age-region, IFR, and life-expectancy/YLL chains. `snakemake age_region_preprocessing` builds and
+validates complete and smoke Prem/WPP NPZ catalogues. The complete profile has
+150 regions, two contact variants, four settings, and eight age groups; the
+smoke profile retains China and Mozambique. The IFR target generates and
+validates both its integer-age and WPP-compatible five-year CSV contracts. The
+life-expectancy target covers all 150 model regions with 148 WHO tables and
+official Taiwan/Hong Kong fallbacks, then writes country anchors, 18 age-block
+weights, eight model-age weights, metadata, and an independent validation
+receipt. Hong Kong combines official male/female tables using equal-radix
+survivors and total person-years. The open `85+` group explicitly uses `e_85`.
 
-Both workbooks use identical `metadata`, `cities`, `residence`, `contacts`,
-`observed_pairs`, `probability_checks`, and `source_coverage` sheets. Matrix
-rows and columns are keyed by six-digit city codes and must match the ordered
-`cities` registry. Population counts, normalized population weights, and
-effective density are part of the same spatial-mixing input contract.
-Experiments load either profile through `load_spatial_mixing_inputs`.
-
-The province chain joins the 31-unit Baidu migration snapshot to the NBS 2024
-year-end population table by six-digit province code. It reads `provincerank`
-rather than the city pipeline's `cityrank`, preserves pair-specific observation
-day counts, and does not impute missing days as zero. Province `v1` sets
-effective density uniformly to one, so it is a migration-driven theoretical
-baseline rather than a claim about empirical province contact density. The
-workbook keeps the compatibility names `cities`, `city_code`, and
-`city_name_model`; metadata records `spatial_unit_level=province_level_unit`.
+The retired city/province spatial-contact implementation and data are isolated
+under `archive/spatial_contacts_20260731/` and are not scheduled by the root
+Snakefile.
 
 ## Active Snakemake Flow
 
 ```mermaid
 flowchart TD
-    C1["City raw assets"] --> C2["city complete.xlsx"]
-    C2 --> C3["validate city complete"]
-    C3 --> C4["derive city smoke.xlsx"]
-    C4 --> C5["validate city smoke"]
-    P1["Province Baidu + NBS raw assets"] --> P2["province complete.xlsx"]
-    P2 --> P3["validate province complete"]
-    P3 --> P4["derive province smoke.xlsx"]
-    P4 --> P5["validate province smoke"]
-    C5 --> A["preprocessing target"]
-    P5 --> A
+    A1["Prem contacts + WPP population"] --> A2["age-region complete NPZ"]
+    A2 --> A3["validate age complete"]
+    A3 --> A4["age-region smoke NPZ"]
+    A4 --> A5["validate age smoke"]
+    I1["Levin source XML"] --> I2["integer-age + WPP five-year IFR CSVs"]
+    I2 --> I3["validate IFR"]
+    L1["WHO + Taiwan + Hong Kong life tables"] --> L2["country anchors + source/model-age YLL weights"]
+    A2 --> L2
+    I2 --> L2
+    L2 --> L3["validate life expectancy/YLL"]
+    A5 --> P["preprocessing target"]
+    I3 --> P
+    L3 --> P
 ```
 
 At the current project stage, the root `Snakefile` includes only
 `workflow/rules/data.smk`. Experiment, figure, report, provenance, and
-infrastructure-smoke scheduling will be added when those stages have executable
-contracts; no placeholder rules are loaded now.
+other scheduling will be added when those stages have executable contracts; no
+placeholder rules are loaded now.
 
 ## Validation and Exploration
 
@@ -603,20 +574,23 @@ inspection, and temporary analysis. Once notebook logic becomes reusable, move
 the code into `src/`, move parameters into `config/`, and expose execution
 through Snakemake.
 
-## Output Roots
+## Artifact Roots
 
 - `data_assets/processed/`: versioned, model-ready preprocessing products.
-- `outputs/notebook_outputs/`: exploratory notebook results.
-- `outputs/figure_data/`: intermediate data used to construct figures.
-- `outputs/experiment_outputs/` and `outputs/smoke_outputs/`: reserved output
-  roots; they are not currently scheduled by the root `Snakefile`.
-- `outputs/nbs_province_population_*/`: review workbooks for acquired NBS data.
+- `data_pipeline/logs/`: acquisition, preprocessing, and validation logs.
+- `tests/logs/`: pytest logs.
+- `notebooks/outputs/` and `notebooks/logs/`: exploratory results and notebook
+  execution logs.
+- `experiments/outputs/` and `experiments/logs/`: formal experiment results,
+  per-run provenance, and execution or scheduler logs.
+
+Repository-root `logs/` and `outputs/` directories are not part of the project
+contract. The retired NBS review workbooks and spatial logs are preserved under
+`archive/spatial_contacts_20260731/`.
 
 Human-authored progress updates and supervisor-facing material belong under
 `reports/`. This directory remains empty until a real report is needed;
 generated workflow diagnostics do not belong there.
 
-Logs for active workflow stages live under `logs/`. At the current project
-stage, only `logs/data_pipeline/` is used for data acquisition, cleaning, and
-derived-data build logs. Add new log roots only when their corresponding
-workflow stages are implemented.
+Each workflow stage writes logs only inside its owning domain. Add a new log
+root only inside the corresponding domain when that stage is implemented.

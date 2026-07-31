@@ -1,0 +1,33 @@
+life_expectancy_preprocessing:
+  dataset:
+    name: "country_age_life_expectancy_and_yll_weights"
+    schema_version: "1.0"
+    version: "v1"
+  inputs:
+    who_life_expectancy_json: "data_assets/raw/life_expectancy/who_gho_life_expectancy_2019_both_sexes.json"
+    who_country_dimension_json: "data_assets/raw/life_expectancy/who_gho_country_dimension_values.json"
+    taiwan_life_table_workbook: "data_assets/raw/life_expectancy/taiwan_moi_life_table_2019.xlsx"
+    hong_kong_life_tables_pdf: "data_assets/raw/life_expectancy/hong_kong_censtatd_life_tables_2014_2069.pdf"
+    age_region_catalogue: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.npz"
+    population_workbook: "data_assets/raw/population_by_age/WPP2019_POP_F07_1_POPULATION_BY_AGE_BOTH_SEXES.xlsx"
+    wpp_five_year_ifr: "data_assets/processed/infection_fatality_rate/levin2020/v1/wpp_five_year_ifr.csv"
+  processing:
+    life_table_reference_year: 2019
+    population_reference_year: 2015
+    sex: "both sexes"
+    open_age_group_policy: "assign the published e85 remaining life expectancy to every death in the aggregated 85+ group"
+    model_age_labels:
+      - "0-9"
+      - "10-19"
+      - "20-29"
+      - "30-39"
+      - "40-49"
+      - "50-59"
+      - "60-69"
+      - "70+"
+  outputs:
+    country_age_life_expectancy: "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/country_age_life_expectancy.csv"
+    wpp_age_yll_weights: "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/yll_weights_wpp_age.csv"
+    model_age_yll_weights: "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/yll_weights_model_age.csv"
+    metadata: "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/metadata.json"
+    validation: "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/validation.json"

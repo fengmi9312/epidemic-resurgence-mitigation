@@ -1,26 +1,6 @@
 import subprocess
 from pathlib import Path
 
-SPATIAL_MIXING_CONFIG = "config/preprocessing/spatial_mixing_inputs.yaml"
-SPATIAL_MIXING_SCRIPT = "data_pipeline/preprocessing/build_spatial_mixing_inputs.py"
-SPATIAL_MIXING_VALIDATOR = "data_pipeline/validation/validate_spatial_mixing_workbook.py"
-SPATIAL_MIXING_CORE = "data_pipeline/preprocessing/direct_formula_core.py"
-SPATIAL_MIXING_LOADER = "src/data_loaders/spatial_mixing.py"
-SPATIAL_MIXING = config["preprocessing"]
-SPATIAL_MIXING_INPUTS = SPATIAL_MIXING["inputs"]
-SPATIAL_MIXING_OUTPUTS = SPATIAL_MIXING["outputs"]
-MOBILITY_DIR = Path(SPATIAL_MIXING_INPUTS["mobility_dir"])
-MOBILITY_INPUT_FILES = sorted(str(path) for path in MOBILITY_DIR.glob("*_mobility.csv"))
-
-PROVINCE_SPATIAL_MIXING_CONFIG = "config/preprocessing/province_spatial_mixing_inputs.yaml"
-PROVINCE_SPATIAL_MIXING_SCRIPT = "data_pipeline/preprocessing/build_province_spatial_mixing_inputs.py"
-PROVINCE_SPATIAL_MIXING = config["province_preprocessing"]
-PROVINCE_SPATIAL_MIXING_INPUTS = PROVINCE_SPATIAL_MIXING["inputs"]
-PROVINCE_SPATIAL_MIXING_OUTPUTS = PROVINCE_SPATIAL_MIXING["outputs"]
-PROVINCE_MOBILITY_DIR = Path(PROVINCE_SPATIAL_MIXING_INPUTS["mobility_dir"])
-PROVINCE_MOBILITY_INPUT_FILES = sorted(
-    str(path) for path in PROVINCE_MOBILITY_DIR.glob("*_mobility.csv")
-)
 
 AGE_REGION_MIXING_CONFIG = "config/preprocessing/age_region_mixing_inputs.yaml"
 AGE_REGION_MIXING_SCRIPT = "data_pipeline/preprocessing/build_age_region_mixing_inputs.py"
@@ -44,159 +24,44 @@ AGE_REGION_CONTACT_FILES = [
     for part in (1, 2)
 ]
 
+IFR_CONFIG = "config/preprocessing/infection_fatality_rate.yaml"
+IFR_SCRIPT = "data_pipeline/preprocessing/build_infection_fatality_rate.py"
+IFR_VALIDATOR = "data_pipeline/validation/validate_infection_fatality_rate.py"
+IFR = config["infection_fatality_rate_preprocessing"]
+IFR_INPUTS = IFR["inputs"]
+IFR_OUTPUTS = IFR["outputs"]
+
+LIFE_EXPECTANCY_CONFIG = "config/preprocessing/life_expectancy.yaml"
+LIFE_EXPECTANCY_SCRIPT = "data_pipeline/preprocessing/build_life_expectancy_yll.py"
+LIFE_EXPECTANCY_VALIDATOR = "data_pipeline/validation/validate_life_expectancy_yll.py"
+LIFE_EXPECTANCY = config["life_expectancy_preprocessing"]
+LIFE_EXPECTANCY_INPUTS = LIFE_EXPECTANCY["inputs"]
+LIFE_EXPECTANCY_OUTPUTS = LIFE_EXPECTANCY["outputs"]
+
+
 rule preprocessing:
     input:
-        SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        SPATIAL_MIXING_OUTPUTS["smoke_validation"],
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_validation"],
         AGE_REGION_MIXING_OUTPUTS["complete_validation"],
         AGE_REGION_MIXING_OUTPUTS["smoke_validation"],
+        IFR_OUTPUTS["validation"],
+        LIFE_EXPECTANCY_OUTPUTS["validation"],
 
-rule city_preprocessing:
-    input:
-        SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        SPATIAL_MIXING_OUTPUTS["smoke_validation"],
-
-rule province_preprocessing:
-    input:
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_validation"],
 
 rule age_region_preprocessing:
     input:
         AGE_REGION_MIXING_OUTPUTS["complete_validation"],
         AGE_REGION_MIXING_OUTPUTS["smoke_validation"],
 
-rule spatial_mixing_complete:
-    input:
-        manifest=str(MOBILITY_DIR / "unit_manifest.csv"),
-        mobility=MOBILITY_INPUT_FILES,
-        population=SPATIAL_MIXING_INPUTS["population_csv"],
-        coordinates=SPATIAL_MIXING_INPUTS["coordinate_csv"],
-        yearbook=SPATIAL_MIXING_INPUTS["built_up_area_xls"],
-        config=SPATIAL_MIXING_CONFIG,
-        script=SPATIAL_MIXING_SCRIPT,
-        core=SPATIAL_MIXING_CORE,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        workbook=SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        metadata=SPATIAL_MIXING_OUTPUTS["complete_metadata"],
-    log:
-        "logs/data_pipeline/spatial_mixing_complete.log"
-    run:
-        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "complete", "--overwrite"]
-        with open(log[0], "w", encoding="utf-8") as handle:
-            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
 
-rule validate_spatial_mixing_complete:
+rule infection_fatality_rate_preprocessing:
     input:
-        workbook=SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        validator=SPATIAL_MIXING_VALIDATOR,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        SPATIAL_MIXING_OUTPUTS["complete_validation"]
-    log:
-        "logs/data_pipeline/validate_spatial_mixing_complete.log"
-    shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.workbook}" --output "{output}" > "{log}" 2>&1'
+        IFR_OUTPUTS["validation"],
 
-rule spatial_mixing_smoke:
-    input:
-        complete=SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        validation=SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        config=SPATIAL_MIXING_CONFIG,
-        script=SPATIAL_MIXING_SCRIPT,
-        core=SPATIAL_MIXING_CORE,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        workbook=SPATIAL_MIXING_OUTPUTS["smoke_workbook"],
-        metadata=SPATIAL_MIXING_OUTPUTS["smoke_metadata"],
-    log:
-        "logs/data_pipeline/spatial_mixing_smoke.log"
-    run:
-        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "smoke", "--overwrite"]
-        with open(log[0], "w", encoding="utf-8") as handle:
-            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
 
-rule validate_spatial_mixing_smoke:
+rule life_expectancy_preprocessing:
     input:
-        workbook=SPATIAL_MIXING_OUTPUTS["smoke_workbook"],
-        validator=SPATIAL_MIXING_VALIDATOR,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        SPATIAL_MIXING_OUTPUTS["smoke_validation"]
-    log:
-        "logs/data_pipeline/validate_spatial_mixing_smoke.log"
-    shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.workbook}" --output "{output}" > "{log}" 2>&1'
+        LIFE_EXPECTANCY_OUTPUTS["validation"],
 
-rule province_spatial_mixing_complete:
-    input:
-        manifest=str(PROVINCE_MOBILITY_DIR / "unit_manifest.csv"),
-        mobility=PROVINCE_MOBILITY_INPUT_FILES,
-        population=PROVINCE_SPATIAL_MIXING_INPUTS["population_csv"],
-        config=PROVINCE_SPATIAL_MIXING_CONFIG,
-        script=PROVINCE_SPATIAL_MIXING_SCRIPT,
-        shared_builder=SPATIAL_MIXING_SCRIPT,
-        core=SPATIAL_MIXING_CORE,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        workbook=PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        metadata=PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_metadata"],
-    log:
-        "logs/data_pipeline/province_spatial_mixing_complete.log"
-    run:
-        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "complete", "--overwrite"]
-        with open(log[0], "w", encoding="utf-8") as handle:
-            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
-
-rule validate_province_spatial_mixing_complete:
-    input:
-        workbook=PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        validator=SPATIAL_MIXING_VALIDATOR,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_validation"]
-    log:
-        "logs/data_pipeline/validate_province_spatial_mixing_complete.log"
-    shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.workbook}" --output "{output}" > "{log}" 2>&1'
-
-rule province_spatial_mixing_smoke:
-    input:
-        complete=PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_workbook"],
-        validation=PROVINCE_SPATIAL_MIXING_OUTPUTS["complete_validation"],
-        config=PROVINCE_SPATIAL_MIXING_CONFIG,
-        script=PROVINCE_SPATIAL_MIXING_SCRIPT,
-        shared_builder=SPATIAL_MIXING_SCRIPT,
-        core=SPATIAL_MIXING_CORE,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        workbook=PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_workbook"],
-        metadata=PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_metadata"],
-    log:
-        "logs/data_pipeline/province_spatial_mixing_smoke.log"
-    run:
-        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "smoke", "--overwrite"]
-        with open(log[0], "w", encoding="utf-8") as handle:
-            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
-
-rule validate_province_spatial_mixing_smoke:
-    input:
-        workbook=PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_workbook"],
-        validator=SPATIAL_MIXING_VALIDATOR,
-        loader=SPATIAL_MIXING_LOADER,
-    output:
-        PROVINCE_SPATIAL_MIXING_OUTPUTS["smoke_validation"]
-    log:
-        "logs/data_pipeline/validate_province_spatial_mixing_smoke.log"
-    shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.workbook}" --output "{output}" > "{log}" 2>&1'
 
 rule age_region_mixing_complete:
     input:
@@ -210,12 +75,13 @@ rule age_region_mixing_complete:
         dataset=AGE_REGION_MIXING_OUTPUTS["complete_npz"],
         metadata=AGE_REGION_MIXING_OUTPUTS["complete_metadata"],
     log:
-        "logs/data_pipeline/age_region_mixing_complete.log"
+        "data_pipeline/logs/age_region_mixing_complete.log"
     run:
         Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
         command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "complete", "--overwrite"]
         with open(log[0], "w", encoding="utf-8") as handle:
             subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
+
 
 rule validate_age_region_mixing_complete:
     input:
@@ -227,9 +93,10 @@ rule validate_age_region_mixing_complete:
     output:
         AGE_REGION_MIXING_OUTPUTS["complete_validation"]
     log:
-        "logs/data_pipeline/validate_age_region_mixing_complete.log"
+        "data_pipeline/logs/validate_age_region_mixing_complete.log"
     shell:
         '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.dataset}" --output "{output}" --expected-profile complete > "{log}" 2>&1'
+
 
 rule age_region_mixing_smoke:
     input:
@@ -244,12 +111,13 @@ rule age_region_mixing_smoke:
         dataset=AGE_REGION_MIXING_OUTPUTS["smoke_npz"],
         metadata=AGE_REGION_MIXING_OUTPUTS["smoke_metadata"],
     log:
-        "logs/data_pipeline/age_region_mixing_smoke.log"
+        "data_pipeline/logs/age_region_mixing_smoke.log"
     run:
         Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
         command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "smoke", "--overwrite"]
         with open(log[0], "w", encoding="utf-8") as handle:
             subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
+
 
 rule validate_age_region_mixing_smoke:
     input:
@@ -261,6 +129,78 @@ rule validate_age_region_mixing_smoke:
     output:
         AGE_REGION_MIXING_OUTPUTS["smoke_validation"]
     log:
-        "logs/data_pipeline/validate_age_region_mixing_smoke.log"
+        "data_pipeline/logs/validate_age_region_mixing_smoke.log"
     shell:
         '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.dataset}" --output "{output}" --expected-profile smoke > "{log}" 2>&1'
+
+
+rule build_infection_fatality_rate:
+    input:
+        source=IFR_INPUTS["source_xml"],
+        config=IFR_CONFIG,
+        script=IFR_SCRIPT,
+    output:
+        integer_age_curve=IFR_OUTPUTS["integer_age_curve"],
+        wpp_five_year_curve=IFR_OUTPUTS["wpp_five_year_curve"],
+        metadata=IFR_OUTPUTS["metadata"],
+    log:
+        "data_pipeline/logs/build_infection_fatality_rate.log"
+    run:
+        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
+        command = [ANALYSIS_PYTHON, "-m", "data_pipeline.preprocessing.build_infection_fatality_rate", "--config", input.config, "--overwrite"]
+        with open(log[0], "w", encoding="utf-8") as handle:
+            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
+
+
+rule validate_infection_fatality_rate:
+    input:
+        integer_age_curve=IFR_OUTPUTS["integer_age_curve"],
+        wpp_five_year_curve=IFR_OUTPUTS["wpp_five_year_curve"],
+        metadata=IFR_OUTPUTS["metadata"],
+        validator=IFR_VALIDATOR,
+    output:
+        IFR_OUTPUTS["validation"]
+    log:
+        "data_pipeline/logs/validate_infection_fatality_rate.log"
+    shell:
+        '"{ANALYSIS_PYTHON}" "{input.validator}" --integer-age-curve "{input.integer_age_curve}" --wpp-five-year-curve "{input.wpp_five_year_curve}" --metadata "{input.metadata}" --output "{output}" > "{log}" 2>&1'
+
+
+rule build_life_expectancy_yll:
+    input:
+        who_life=LIFE_EXPECTANCY_INPUTS["who_life_expectancy_json"],
+        who_country=LIFE_EXPECTANCY_INPUTS["who_country_dimension_json"],
+        taiwan=LIFE_EXPECTANCY_INPUTS["taiwan_life_table_workbook"],
+        hong_kong=LIFE_EXPECTANCY_INPUTS["hong_kong_life_tables_pdf"],
+        age_catalogue=LIFE_EXPECTANCY_INPUTS["age_region_catalogue"],
+        population=LIFE_EXPECTANCY_INPUTS["population_workbook"],
+        ifr=LIFE_EXPECTANCY_INPUTS["wpp_five_year_ifr"],
+        config=LIFE_EXPECTANCY_CONFIG,
+        script=LIFE_EXPECTANCY_SCRIPT,
+    output:
+        country_age=LIFE_EXPECTANCY_OUTPUTS["country_age_life_expectancy"],
+        wpp_age=LIFE_EXPECTANCY_OUTPUTS["wpp_age_yll_weights"],
+        model_age=LIFE_EXPECTANCY_OUTPUTS["model_age_yll_weights"],
+        metadata=LIFE_EXPECTANCY_OUTPUTS["metadata"],
+    log:
+        "data_pipeline/logs/build_life_expectancy_yll.log"
+    run:
+        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
+        command = [ANALYSIS_PYTHON, "-m", "data_pipeline.preprocessing.build_life_expectancy_yll", "--config", input.config, "--overwrite"]
+        with open(log[0], "w", encoding="utf-8") as handle:
+            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
+
+
+rule validate_life_expectancy_yll:
+    input:
+        country_age=LIFE_EXPECTANCY_OUTPUTS["country_age_life_expectancy"],
+        wpp_age=LIFE_EXPECTANCY_OUTPUTS["wpp_age_yll_weights"],
+        model_age=LIFE_EXPECTANCY_OUTPUTS["model_age_yll_weights"],
+        metadata=LIFE_EXPECTANCY_OUTPUTS["metadata"],
+        validator=LIFE_EXPECTANCY_VALIDATOR,
+    output:
+        LIFE_EXPECTANCY_OUTPUTS["validation"]
+    log:
+        "data_pipeline/logs/validate_life_expectancy_yll.log"
+    shell:
+        '"{ANALYSIS_PYTHON}" "{input.validator}" --country-age-life-expectancy "{input.country_age}" --wpp-age-yll-weights "{input.wpp_age}" --model-age-yll-weights "{input.model_age}" --metadata "{input.metadata}" --output "{output}" > "{log}" 2>&1'

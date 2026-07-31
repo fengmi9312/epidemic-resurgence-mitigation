@@ -11,4 +11,5 @@ Recommended naming:
 - `exploration/YYYYMMDD_short_topic.ipynb`
 - `validation/YYYYMMDD_short_check.ipynb`
 
-Keep large generated outputs under `outputs/`, not beside the notebook.
+Keep generated results under `notebooks/outputs/` and captured execution logs
+under `notebooks/logs/`, not beside individual notebooks.

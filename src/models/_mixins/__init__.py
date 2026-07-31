@@ -6,10 +6,7 @@ from .closure_age_region import AgeRegionClosureMixin
 from .residence_contacts import ResidenceContactsMixin
 from .core import CoreMixin
 from .accessors import AccessorsMixin
-from .closure_contact import ContactClosureMixin
-from .closure_contact_left import LeftContactClosureMixin
-from .closure_residence import ResidenceClosureMixin
 from .prevac import PrevacMixin
 from .screening import ScreeningMixin
 
-__all__ = ["AGE_REGION_SETTINGS", "AgeRegionContactsMixin", "AgeRegionClosureMixin", "HelpersMixin", "ResidenceContactsMixin", "CoreMixin", "AccessorsMixin", "ContactClosureMixin", "LeftContactClosureMixin", "ResidenceClosureMixin", "PrevacMixin", "ScreeningMixin"]
+__all__ = ["AGE_REGION_SETTINGS", "AgeRegionContactsMixin", "AgeRegionClosureMixin", "HelpersMixin", "ResidenceContactsMixin", "CoreMixin", "AccessorsMixin", "PrevacMixin", "ScreeningMixin"]

@@ -56,8 +56,8 @@ from src.prevaccination import build_rt_target_prevaccination_problem, prevaccin
 
 
 DATA_PATH = ROOT / "data_assets" / "processed" / "age_region_mixing_inputs" / "prem2017_wpp2019" / "v3" / "complete.npz"
-SOURCE_ARRAYS_PATH = ROOT / "outputs" / "notebook_outputs" / "us_age_region_fixed_contact_budget_grid" / "analysis_arrays.npz"
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "us_age_region_first_opt_buffer_vaccination"
+SOURCE_ARRAYS_PATH = ROOT / "notebooks" / "outputs" / "us_age_region_fixed_contact_budget_grid" / "analysis_arrays.npz"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "us_age_region_first_opt_buffer_vaccination"
 
 REGION = "840"
 CONTACT_VARIANT = "reciprocal"
@@ -81,9 +81,9 @@ VACCINE_SOLVER_OPTIONS = {"maxiter": 1000, "ftol": 1e-10, "disp": False}
 VACCINE_RANDOM_SEED = 20260730
 VACCINE_RANDOM_STARTS = 4
 
-# Set ASWD_NOTEBOOK_SMOKE=1 for a quick verification that does not write output.
-SMOKE_MODE = os.environ.get("ASWD_NOTEBOOK_SMOKE", "0") == "1"
-SAVE_OUTPUTS = not SMOKE_MODE
+# Set ASWD_NOTEBOOK_QUICK=1 for a quick verification that does not write output.
+QUICK_MODE = os.environ.get("ASWD_NOTEBOOK_QUICK", "0") == "1"
+SAVE_OUTPUTS = not QUICK_MODE
 
 
 # %% [markdown]
@@ -124,7 +124,7 @@ all_first_opt_closures = np.asarray(source["first_opt_closures"], dtype=float)
 all_source_first_final = np.asarray(source["first_opt_first_final"], dtype=float)
 all_source_reopened_final = np.asarray(source["first_opt_second_final"], dtype=float)
 
-if SMOKE_MODE:
+if QUICK_MODE:
     r0_source_indices = np.unique(np.array([0, len(all_r0_values) // 2, len(all_r0_values) - 1], dtype=int))
     budget_source_indices = np.unique(np.array([0, len(all_budget_fractions) // 2, len(all_budget_fractions) - 1], dtype=int))
 else:
@@ -1061,7 +1061,7 @@ if SAVE_OUTPUTS:
             obsolete_path.unlink()
     print(f"Saved 51x51 buffer-closure and vaccination results to {OUTPUT_DIR}")
 else:
-    print("Smoke validation completed without writing notebook outputs")
+    print("Quick validation completed without writing notebook outputs")
 
 plt.close(vaccine_figure)
 plt.close(buffer_total_figure)

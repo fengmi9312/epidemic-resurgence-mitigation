@@ -45,7 +45,7 @@ from src.models import nm_sir_age_region_closure
 
 
 DATA_PATH = ROOT / "data_assets" / "processed" / "age_region_mixing_inputs" / "prem2017_wpp2019" / "v2" / "complete.npz"
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "china_age_region_closure_slices"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "china_age_region_closure_slices"
 
 REGION = "China"
 CONTACT_VARIANT = "reciprocal"

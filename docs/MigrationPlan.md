@@ -1,26 +1,24 @@
 # Workflow Refactor Status
 
-The project now uses a formal Snakemake-oriented structure.
+The project uses a domain-owned artifact structure.
 
 Completed decisions:
 
-- The old task-based framework is no longer the organizing system.
-- Core model logic lives under `src/second_wave_dynamics/models/`.
-- Formal scientific experiments are reserved for
-  `src/second_wave_dynamics/experiments/`.
-- The previous `frametest` example is now a smoke test under
-  `validation/smoke_tests/`.
-- Legacy validation scripts remain under `validation/studies/` until they are
-  converted into pytest checks, notebooks, or workflow-managed experiment runs.
-- The three-strategy analysis now lives in
-  `src/second_wave_dynamics/experiments/three_strategy.py` and shares one module
-  across smoke, preflight, and main configurations.
-- Jupyter exploration belongs under `notebooks/`.
+- Durable scientific logic lives under `src/`.
+- Data acquisition, preprocessing, validation, and their logs live under
+  `data_pipeline/`; scientific data products live under `data_assets/`.
+- Pytest checks and their file logs live under `tests/`.
+- Jupyter exploration, results, and execution logs live under `notebooks/`.
+- Formal experiment entry points, results, and logs live under `experiments/`;
+  reusable experiment logic still belongs in `src/`.
+- Repository-root `logs/` and `outputs/` directories have been retired.
+- There is no independent smoke-test package or workflow tier. Fast software
+  checks use pytest; small scientific runs use normal experiment parameters.
 
-Next refactor targets:
+Remaining refactor targets:
 
-- Rename and wrap data acquisition scripts around explicit data products.
-- Move hard-coded data parameters into `config/`.
-- Add Snakemake rules for derived datasets and figures.
-- Convert remaining `validation/studies/` scripts according to their actual
-  role instead of preserving `studies` as a permanent workflow layer.
+- Move any remaining hard-coded scientific parameters into `config/`.
+- Add formal experiment Snakemake rules when an experiment is promoted from a
+  notebook.
+- Keep figure and report generation attached to the notebook or experiment
+  output that owns the underlying result.

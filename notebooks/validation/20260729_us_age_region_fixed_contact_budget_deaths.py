@@ -53,7 +53,7 @@ from src.models import nm_sir_age_region_closure
 
 DATA_PATH = ROOT / "data_assets" / "processed" / "age_region_mixing_inputs" / "prem2017_wpp2019" / "v3" / "complete.npz"
 WPP_PATH = ROOT / "data_assets" / "raw" / "population_by_age" / "WPP2019_POP_F07_1_POPULATION_BY_AGE_BOTH_SEXES.xlsx"
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "us_age_region_fixed_contact_budget_deaths"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "us_age_region_fixed_contact_budget_deaths"
 
 REGION = "840"
 POPULATION_YEAR = 2015
@@ -78,11 +78,11 @@ DIRECT_FALLBACK_MAX_EVALUATIONS = 3000
 DIRECT_FALLBACK_LENGTH_TOLERANCE = 1e-3
 FEASIBILITY_TOLERANCE = 1e-10
 
-# Set ASWD_NOTEBOOK_SMOKE=1 for a quick verification that writes no outputs.
-SMOKE_MODE = os.environ.get("ASWD_NOTEBOOK_SMOKE", "0") == "1"
-study_r0_values = np.array([1.1, 10.0], dtype=float) if SMOKE_MODE else TARGET_R0_VALUES
-study_budget_fractions = np.array([0.0, 0.5, 1.0], dtype=float) if SMOKE_MODE else CONTACT_REDUCTION_FRACTIONS
-SAVE_OUTPUTS = not SMOKE_MODE
+# Set ASWD_NOTEBOOK_QUICK=1 for a quick verification that writes no outputs.
+QUICK_MODE = os.environ.get("ASWD_NOTEBOOK_QUICK", "0") == "1"
+study_r0_values = np.array([1.1, 10.0], dtype=float) if QUICK_MODE else TARGET_R0_VALUES
+study_budget_fractions = np.array([0.0, 0.5, 1.0], dtype=float) if QUICK_MODE else CONTACT_REDUCTION_FRACTIONS
+SAVE_OUTPUTS = not QUICK_MODE
 
 
 # %% [markdown]
@@ -653,7 +653,7 @@ if SAVE_OUTPUTS:
     difference_figure.savefig(OUTPUT_DIR / "policy_difference_and_regret_heatmaps.png", dpi=200, bbox_inches="tight")
     print(f"Saved the {len(study_r0_values)} x {len(study_budget_fractions)} mortality study to {OUTPUT_DIR}")
 else:
-    print("Smoke validation completed without writing notebook outputs")
+    print("Quick validation completed without writing notebook outputs")
 
 plt.close(ifr_figure)
 plt.close(death_figure)

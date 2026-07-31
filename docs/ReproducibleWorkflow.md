@@ -1,87 +1,69 @@
 # Reproducible Workflow
 
-The project uses Snakemake as the outer workflow controller.
+The project uses Snakemake as the outer controller for configured data products
+and pytest for software correctness checks.
 
-## Main Commands
+## Main commands
 
-Run all configured smoke tests:
-
-```powershell
-.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local smoke_tests
-```
-
-Preview the DAG without executing jobs:
+Preview the active data DAG without executing jobs:
 
 ```powershell
 .\.snakemake-env\Scripts\snakemake.exe --dry-run --workflow-profile workflow/profiles/local
 ```
 
-Run only experiment-level smoke tests:
+Build and validate all configured data products:
 
 ```powershell
-.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local experiment_smoke_tests
+.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local
 ```
 
-Run only the generic infrastructure smoke test:
+Run one focused data target:
 
 ```powershell
-.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local outputs/smoke_tests/infrastructure/frametest/minimal/v1/shard_0/result.xlsx
+.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local life_expectancy_preprocessing
 ```
-
-Run the full-data preflight configured for active experiments:
-
-```powershell
-.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local experiment_preflight
-```
-
-Run enabled main experiments:
-
-```powershell
-.\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local formal_experiments
-```
-
-The `three_strategy` main stage is currently disabled in its config until the
-full-data optimizer convergence criteria are accepted. Smoke and preflight
-remain available independently.
 
 Run software tests:
 
 ```powershell
-.\.conda-env\python.exe -m pytest tests -q
+.\.conda-env\python.exe -m pytest -q
 ```
 
-## Output Convention
+Pytest writes its file log to `tests/logs/pytest.log`. Data-rule logs are under
+`data_pipeline/logs/`.
 
-Formal experiments write to:
+## Artifact ownership
 
 ```text
-outputs/experiments/<experiment>/<preflight|main>/<parameter_set>/<version>/shard_<index>/
+data_pipeline/logs/       data acquisition, preprocessing, and validation logs
+tests/logs/               pytest logs
+notebooks/logs/           notebook launcher and execution logs
+notebooks/outputs/        exploratory and diagnostic notebook results
+experiments/logs/         formal experiment and scheduler logs
+experiments/outputs/      formal experiment results and per-run provenance
 ```
 
-Experiment smoke tests write to:
+Repository-root `logs/` and `outputs/` paths are invalid. A run should write
+only inside its owning domain. Formal experiment runs should use:
 
 ```text
-outputs/smoke_tests/experiments/<experiment>/<parameter_set>/<version>/shard_<index>/
+experiments/outputs/<experiment>/<stage>/<parameter_set>/<version>/shard_<index>/
+experiments/logs/<experiment>/<stage>/<parameter_set>/<version>/
 ```
 
-Infrastructure smoke tests write to:
+Each experiment run directory should contain the result, its resolved
+parameters, and `run_metadata.json`.
 
-```text
-outputs/smoke_tests/infrastructure/<smoke_test>/<parameter_set>/<version>/shard_<index>/
-```
+## Validation policy
 
-Each run directory should contain:
+The project has no separate smoke-test workflow. Fast deterministic checks
+belong in pytest. If a scientific workflow needs a small end-to-end run, define
+an explicitly named small parameter set in the normal experiment configuration
+and write it to the normal experiment artifact tree.
 
-- `result.xlsx`
-- `params.yaml`
-- `run_metadata.json`
+## Notebook policy
 
-The smoke, preflight, and main stages for one experiment are declared in the
-same `config/experiments/<experiment>.yaml` file and call the same experiment
-module. They differ only in enabled stage, parameter scale, and output root.
-
-## Notebook Policy
-
-Jupyter notebooks belong under `notebooks/` and are exploratory. They can
-inspect data and prototype ideas, but reusable or publishable logic should move
-into `src/`, `config/`, and Snakemake rules.
+Notebooks belong under `notebooks/` and are exploratory. Reusable or
+publishable logic should move into `src/`, `config/`, and Snakemake rules.
+Notebook results and captured logs must remain in the notebook-owned artifact
+directories listed above.

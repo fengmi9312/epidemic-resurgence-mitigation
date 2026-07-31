@@ -49,7 +49,7 @@ from src.screening import predict_screening_final_states
 
 
 DATA_PATH = ROOT / "data_assets" / "processed" / "age_region_mixing_inputs" / "prem2017_wpp2019" / "v2" / "complete.npz"
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "china_sixteen_age_group_screening_valley"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "china_sixteen_age_group_screening_valley"
 
 REGION = "China"
 CONTACT_VARIANT = "reciprocal"

@@ -2,61 +2,173 @@
 
 ## File access rules
 
-- **Absolute repository boundary:** Codex must never write to or modify anything
-  outside this repository root. This prohibition is permanent for all work on
-  this project and applies without exception to files, directories, metadata,
-  temporary files, caches, logs, generated outputs, tool state, and build
-  artifacts. Any operation that could write outside the repository must not be
-  run; use a writable, non-read-only path inside the repository instead.
-- This file is the project-level Codex rule source for this repository. Codex
-  must apply these filesystem restrictions before reading, writing, formatting,
-  running cleanup commands, or generating outputs with tools.
-- Treat every file outside this repository root as read-only. Do not write, move,
-  delete, rename, or otherwise modify files outside the project.
-- Treat these directories inside the repository as read-only. Do not write, move,
-  delete, rename, format, regenerate, or otherwise modify files under them:
+### Local filesystem
+
+- Local filesystem writes are restricted to this repository root.
+- Treat every local path outside this repository root as read-only.
+- Do not create, modify, move, rename, or delete files outside this repository.
+- Codex may invoke the existing WSL and `papp_cloud` clients to access the
+  authorized remote target, but must not install, update, or reconfigure WSL,
+  ParaCloud, SSH, or related authentication components.
+- If connecting requires login, token refresh, host-key confirmation, credential
+  changes, or SSH configuration changes, stop and ask the user to complete that
+  step manually.
+- Treat these directories inside the local repository as read-only:
   - `AnalysisData/`
   - `AnalysisDataTmp/`
   - `ExperimentalData/`
   - `ExperimentalDataTmp/`
   - `Figure/`
-- Files and directories inside the repository, except for the read-only paths
-  listed above, may be modified when required by the task.
+- Files and directories inside the local repository, except for the read-only
+  paths listed above, may be modified when required by the task.
+
+### Remote filesystem
+
+- The sole authorized remote target is:
+  `t6s009077@bscc-t6`
+- Access this target only through the existing `papp_cloud` client.
+- The only writable remote root is:
+  `/public5/home/t6s009077/Containment-of-Second-Wave-Dynamics`
+- Codex may create the authorized remote root if it does not yet exist.
+- Codex may create, edit, copy, move, rename, and delete files only inside the
+  authorized remote root.
+- All remote paths outside the authorized remote root are read-only.
+- Reading system information and executing installed system commands outside the
+  authorized remote root is allowed when necessary, provided those operations do
+  not modify files, accounts, services, configuration, or software installations.
+- Do not use `sudo` or attempt to obtain elevated privileges on the remote system.
+- Do not install or modify system-wide software, packages, modules, services, or
+  scheduler configuration.
+- Credentials, SSH configuration, ParaCloud tokens, account configuration, and
+  files outside the authorized remote root must never be modified.
+- Do not write through a symbolic link if its resolved destination is outside the
+  authorized remote root.
+- Remote temporary files, caches, environments, logs, generated data, and outputs
+  created by project commands must remain inside the authorized remote root.
+
+### Remote path validation
+
+- Before every remote creation, overwrite, deletion, rename, or move, resolve the
+  destination with `realpath -m`.
+- Verify that the resolved destination is either exactly the authorized remote
+  root or is located beneath it.
+- Use an exact boundary check. A path that merely begins with a similar string,
+  such as:
+  `/public5/home/t6s009077/Containment-of-Second-Wave-Dynamics-backup`
+  is not inside the authorized remote root.
+- For moves, validate both the source and destination.
+- For symbolic links, validate the final resolved destination.
+- Do not use `$HOME`, `~`, unresolved environment variables, uncontrolled globs,
+  or ambiguous relative paths as remote write or deletion targets.
+- If the resolved path cannot be verified, do not perform the operation.
+
+## SLURM rules
+
+- Codex may submit and monitor SLURM jobs on `t6s009077@bscc-t6`.
+- SLURM job scripts, working directories, project environments, logs, outputs,
+  checkpoints, and generated files must be located under:
+  `/public5/home/t6s009077/Containment-of-Second-Wave-Dynamics`
+- Codex may use read-only scheduler inspection commands such as:
+  - `squeue`
+  - `sacct`
+  - `sinfo`
+  - `scontrol show`
+- Codex may submit jobs with `sbatch` when submission is part of the user's
+  requested task.
+- Cancelling jobs with `scancel` requires an explicit user request.
+- Codex must not modify SLURM partitions, reservations, accounts, priorities,
+  limits, cluster configuration, or other users' jobs.
+- Before submitting a job, verify that its working directory, output path, error
+  path, and any explicitly configured cache or temporary directory remain under
+  the authorized remote root.
+- Prefer the currently active partition reported by `sinfo`; do not assume that
+  an inactive partition can accept jobs.
 
 ## Operating requirements
 
-- Before making any file edit, verify that the target path is not in a read-only
-  location listed above.
-- Do not indirectly modify read-only locations through temporary copies,
-  generated intermediates, formatting tools, cleanup scripts, or build steps.
-- If a task appears to require changing data, experimental outputs, or figures in
-  a read-only location, explain the need to the user and ask for explicit
-  permission before proceeding.
+### Runtime artifact ownership
+
+- Do not create repository-root `logs/`, `outputs/`, or `smoke_tests/`
+  directories.
+- Data acquisition, preprocessing, and validation logs belong under
+  `data_pipeline/logs/`.
+- Pytest logs, temporary files, and caches belong under `tests/logs/`,
+  `tests/.pytest-tmp/`, and `tests/.pytest_cache/`.
+- Notebook results and execution logs belong under `notebooks/outputs/` and
+  `notebooks/logs/`.
+- Formal experiment results and logs belong under `experiments/outputs/` and
+  `experiments/logs/`.
+- The project has no independent smoke-test package or workflow tier. Use
+  pytest for fast software checks and explicitly named normal parameters for a
+  small scientific run.
+
+- Before making any local file edit, verify that the target is inside this
+  repository and is not in a read-only directory listed above.
+- Before making any remote file change, verify the remote target and resolved
+  path according to the remote path validation rules.
+- Do not indirectly modify protected locations through temporary copies,
+  generated intermediates, formatting tools, cleanup scripts, build steps,
+  symlinks, or redirected output.
+- Keep remote commands scoped to the authorized project directory. For normal
+  project operations, change into the authorized remote root before running the
+  command.
+- Remote connection checks and read-only system inspection may run outside that
+  directory when necessary.
+- Before a remote recursive delete, recursive move, or bulk overwrite, report the
+  exact resolved target and ensure the action was clearly requested by the user.
+- Do not display, copy, record, or transmit passwords, private keys, access tokens,
+  or other credentials.
+- If a task requires modifying a local read-only path or a remote path outside the
+  authorized remote root, stop and inform the user.
 
 ## Repository relocation and environment recovery
 
 - If this repository has been moved, copied, renamed, or cloned into a new
-  directory, read `environment_setup/README.md` before running Python,
-  Jupyter, pytest, Snakemake, acquisition, preprocessing, or experiments.
+  directory, read the environment section of `README.md` and
+  `docs/ReproducibleWorkflow.md` before running Python, Jupyter, pytest,
+  Snakemake, acquisition, preprocessing, or experiments.
 - Project-local Conda prefix environments are path-dependent. Do not assume a
   moved `.conda-env/` or `.snakemake-env/` is valid at its new location.
-- Preserve the existing worktree exactly as found. In particular, never use a
-  reset, checkout, cleanup, or bulk deletion to make a relocated worktree look
-  clean.
-- Do not reacquire data, rerun preprocessing, or regenerate experimental
-  outputs merely because the repository path changed. First verify whether the
-  ignored local assets were copied as described in the migration guide.
+- On the remote system, project-specific Conda environments, Snakemake
+  environments, caches, and temporary directories must be created under the
+  authorized remote root.
+- Preserve the existing worktree exactly as found. Never use a reset, checkout,
+  cleanup, or bulk deletion merely to make a relocated worktree look clean.
+- Do not reacquire data, rerun preprocessing, or regenerate experimental outputs
+  merely because the repository path changed. First verify whether the ignored
+  local assets were copied as described in the migration guide.
 
-## Code change workflow
+## Documentation maintenance
 
-For every code change, follow the Plan -> Implement -> Review workflow.
+- Before planning any repository-changing task, read
+  `docs/DocumentationMaintenance.md` and identify the applicable rows in its
+  change-to-document matrix.
+- Update every required current-state document in the same task as the code,
+  configuration, workflow, environment, or directory change.
+- Keep `README.md` and `README.zh-CN.md` semantically synchronized whenever the
+  project scope, structure, setup, commands, or status changes.
+- Append or extend a dated entry in `docs/ProjectHistory.md` for every material
+  change to scientific behavior, public APIs, data contracts, workflow topology,
+  environment compatibility, repository structure, or artifact ownership.
+- Do not put historical narrative into current-state documents. Keep the root
+  README files, `docs/ProjectArchitecture.md`, and
+  `docs/ReproducibleWorkflow.md` aligned with the active repository.
+- During review, verify documentation links, commands, referenced paths, and
+  stale names. In the final handoff, list the records updated; if no records
+  changed, state why the maintenance matrix did not require an update.
+
+## Repository change workflow
+
+For every repository change, follow the Plan -> Implement -> Review workflow.
 
 ### Plan
 
 - Read the relevant existing code before editing.
 - Identify the files that need to change and the intended behavior.
 - Check whether the change affects task scheduling, model logic, data flow,
-  experiment outputs, documentation, or environment setup.
+  experiment outputs, documentation, environment setup, or SLURM execution.
+- Apply the documentation matrix in `docs/DocumentationMaintenance.md` and add
+  every required record to the plan.
 - For non-trivial changes, explain the plan before editing.
 
 ### Implement
@@ -64,19 +176,26 @@ For every code change, follow the Plan -> Implement -> Review workflow.
 - Keep edits scoped to the requested task.
 - Follow existing module boundaries, naming style, and local patterns.
 - Keep Python function signatures on one line by default, even when they exceed
-  conventional line-length limits. Use a multi-line signature only when the
-  full parameter list is exceptionally long or genuinely difficult to read.
+  conventional line-length limits. Use a multi-line signature only when the full
+  parameter list is exceptionally long or genuinely difficult to read.
 - Do not introduce unrelated refactors while solving a focused task.
 - Isolate special-case patches behind named functions instead of inserting long
   patch blocks into the main control flow.
-- Do not modify read-only paths listed in this file.
+- Do not modify local read-only paths listed in this file.
+- Do not write outside the authorized remote root.
+- Avoid hard-coded machine-specific paths where configuration can be used
+  instead.
 
 ### Review
 
 - Run the smallest relevant verification, such as import checks, syntax checks,
-  unit tests, or a focused script run.
+  unit tests, Snakemake dry runs, or focused script runs.
 - Check for hard-coded paths, duplicated logic, unclear side effects, oversized
-  functions, and patch logic that should be isolated.
-- Update `Docs/ProjectArchitecture.md` when module responsibilities, experiment
-  entry points, data flow, model-control flow, or task-scheduling flow changes.
+  functions, unsafe remote paths, and patch logic that should be isolated.
+- For SLURM workflows, verify resource requests, partition selection, working
+  directories, log paths, output paths, and dependency relationships before
+  submission.
+- Update `docs/ProjectArchitecture.md` when module responsibilities, experiment
+  entry points, data flow, model-control flow, or task-scheduling flow changes,
+  and complete every other update required by the documentation matrix.
 - If verification cannot be run, state why and describe the remaining risk.

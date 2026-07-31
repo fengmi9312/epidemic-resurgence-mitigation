@@ -1,0 +1,17 @@
+infection_fatality_rate_preprocessing:
+  dataset:
+    name: "levin2020_age_specific_infection_fatality_rate"
+    schema_version: "1.0"
+    version: "v1"
+  inputs:
+    source_xml: "data_assets/raw/infection_fatality_rate/levin2020_pmc_full_text.xml"
+  processing:
+    log10_ifr_percent_intercept: -3.27
+    log10_ifr_percent_age_slope: 0.0524
+    reported_min_age_years: 5
+    reported_max_age_years: 95
+  outputs:
+    integer_age_curve: "data_assets/processed/infection_fatality_rate/levin2020/v1/integer_age_ifr.csv"
+    wpp_five_year_curve: "data_assets/processed/infection_fatality_rate/levin2020/v1/wpp_five_year_ifr.csv"
+    metadata: "data_assets/processed/infection_fatality_rate/levin2020/v1/metadata.json"
+    validation: "data_assets/processed/infection_fatality_rate/levin2020/v1/validation.json"

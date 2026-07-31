@@ -40,7 +40,7 @@ from src.optimizers import OptimizationConstraint, OptimizationProblem, minimize
 from src.screening import predict_screening_final_states
 
 
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "synthetic_two_group_screening_valley"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "synthetic_two_group_screening_valley"
 
 GROUP_LABELS = ("Group 1", "Group 2")
 POPULATION_COUNTS = np.array([55.0, 45.0])

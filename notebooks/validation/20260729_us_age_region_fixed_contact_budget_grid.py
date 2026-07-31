@@ -47,7 +47,7 @@ from src.models import nm_sir_age_region_closure
 
 
 DATA_PATH = ROOT / "data_assets" / "processed" / "age_region_mixing_inputs" / "prem2017_wpp2019" / "v3" / "complete.npz"
-OUTPUT_DIR = ROOT / "outputs" / "notebook_outputs" / "us_age_region_fixed_contact_budget_grid"
+OUTPUT_DIR = ROOT / "notebooks" / "outputs" / "us_age_region_fixed_contact_budget_grid"
 
 REGION = "840"
 CONTACT_VARIANT = "reciprocal"
@@ -67,11 +67,11 @@ DIRECT_FALLBACK_LENGTH_TOLERANCE = 1e-3
 FEASIBILITY_TOLERANCE = 1e-10
 INFEASIBLE_OBJECTIVE = 2.0
 
-# Set ASWD_NOTEBOOK_SMOKE=1 for a quick verification that does not write output.
-SMOKE_MODE = os.environ.get("ASWD_NOTEBOOK_SMOKE", "0") == "1"
-study_r0_values = np.array([1.1, 10.0], dtype=float) if SMOKE_MODE else TARGET_R0_VALUES
-study_budget_fractions = np.array([0.0, 0.5, 1.0], dtype=float) if SMOKE_MODE else CONTACT_REDUCTION_FRACTIONS
-SAVE_OUTPUTS = not SMOKE_MODE
+# Set ASWD_NOTEBOOK_QUICK=1 for a quick verification that does not write output.
+QUICK_MODE = os.environ.get("ASWD_NOTEBOOK_QUICK", "0") == "1"
+study_r0_values = np.array([1.1, 10.0], dtype=float) if QUICK_MODE else TARGET_R0_VALUES
+study_budget_fractions = np.array([0.0, 0.5, 1.0], dtype=float) if QUICK_MODE else CONTACT_REDUCTION_FRACTIONS
+SAVE_OUTPUTS = not QUICK_MODE
 
 
 # %% [markdown]
@@ -584,7 +584,7 @@ if SAVE_OUTPUTS:
     budget_curve_figure.savefig(OUTPUT_DIR / "first_opt_second_final_budget_curves.png", dpi=200, bbox_inches="tight")
     print(f"Saved the {len(study_r0_values)} x {len(study_budget_fractions)} fixed-contact budget study to {OUTPUT_DIR}")
 else:
-    print("Smoke validation completed without writing notebook outputs")
+    print("Quick validation completed without writing notebook outputs")
 
 plt.close(outcome_figure)
 plt.close(difference_figure)

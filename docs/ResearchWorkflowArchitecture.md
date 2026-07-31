@@ -5,120 +5,95 @@ second-wave epidemic dynamics.
 
 The central rule is simple: preserve and maintain the model logic, and make the
 surrounding research process explicit through configuration, Snakemake rules,
-logs, outputs, and provenance records.
+domain-owned logs, outputs, and provenance records.
 
 ## Current Structure
 
 ```text
 config/
   project.yaml
-  paths.yaml
-  resources.yaml
-  experiments/        smoke, preflight, and main configs per experiment
-  smoke_tests/        infrastructure smoke-test configs
-  schemas/
+  preprocessing/
+
+data_assets/
+  raw/
+  processed/
+
+data_pipeline/
+  acquisition/
+  preprocessing/
+  validation/
+  logs/
 
 workflow/
   rules/
     data.smk
-    experiments.smk
-    smoke_tests.smk
-    figures.smk
-    qc.smk
-    reports.smk
-    provenance.smk
 
-src/second_wave_dynamics/
-  models/             preserved model logic
-  data_pipeline/      data acquisition, cleaning, and loading code
-  experiments/        scientific modules shared by all run stages
-  runtime/            shared execution and metadata helpers
-
-validation/
-  smoke_tests/        infrastructure workflow checks
-  studies/            legacy diagnostics awaiting reclassification
-
-tests/                pytest software tests
-notebooks/            exploratory Jupyter notebooks
-outputs/              generated workflow products
-logs/                 workflow and runtime logs
+src/                   durable scientific libraries and models
+tests/
+  logs/                pytest logs
+notebooks/
+  validation/          exploratory and diagnostic programs
+  logs/                notebook execution logs
+  outputs/             notebook-generated results
+experiments/
+  logs/                experiment and scheduler logs
+  outputs/             formal experiment results and run provenance
 docs/                 architecture and reproducibility documentation
 manuscript/           writing materials
 ```
+
+Repository-root `logs/` and `outputs/` directories are prohibited. Runtime
+artifacts stay with the domain that creates them. The project does not maintain
+a separate smoke-test package, configuration tier, workflow target, or output
+tree.
 
 ## Management Systems
 
 - Environment management: `environment_setup/environment.yml`, `.conda-env`,
   and `.snakemake-env`.
-- Configuration and parameter management: `config/*.yaml`,
-  `config/experiments/*.yaml`, and `config/smoke_tests/*.yaml`.
+- Configuration and parameter management: `config/*.yaml` and focused
+  domain-specific configuration subdirectories.
 - Workflow management: `Snakefile` and `workflow/rules/*.smk`.
-- Model management: durable model code under `src/second_wave_dynamics/models/`.
-- Data management: local assets under `data_assets/`, derived outputs under
-  `outputs/data/`, and data-building rules under `workflow/rules/data.smk`.
-- Experiment management: formal scientific runs under
-  `src/second_wave_dynamics/experiments/`, configured by
-  `config/experiments/*.yaml`.
-- Smoke-test management: experiment smoke parameters live beside preflight and
-  main parameters in `config/experiments/*.yaml`; generic orchestration checks
-  remain under `validation/smoke_tests/`.
+- Model management: durable model code under `src/`.
+- Data management: raw and derived scientific assets under `data_assets/`,
+  data code under `data_pipeline/`, data logs under `data_pipeline/logs/`, and
+  data-building rules under `workflow/rules/data.smk`.
+- Experiment management: formal scientific runs under `experiments/`, with
+  results under `experiments/outputs/` and logs under `experiments/logs/`.
 - Validation management: deterministic properties belong in pytest, systematic
   convergence and sensitivity runs belong in configured experiments, and
-  interactive inspection belongs in notebooks. `validation/studies/` is legacy.
+  interactive inspection belongs in notebooks.
 - Software testing management: pytest tests under `tests/` for function-level
-  and interface-level correctness checks.
+  and interface-level correctness checks; file logs go to `tests/logs/`.
 - Exploration management: Jupyter notebooks under `notebooks/`; reusable logic
-  should move back into `src/` and Snakemake.
-- Logging management: command and runtime logs under `logs/`, including
-  `logs/data_pipeline/` for data acquisition, cleaning, and derived-data
-  build steps.
-- Output management: generated products under `outputs/`.
-- Provenance management: project and run metadata under `outputs/provenance/`
-  and per-run `run_metadata.json` files.
+  should move back into `src/` and Snakemake. Notebook results and logs stay in
+  `notebooks/outputs/` and `notebooks/logs/`.
+- Provenance management: run metadata stays beside the result it describes,
+  normally as `run_metadata.json` inside a notebook or experiment output tree.
 - Documentation and writing management: architecture docs under `docs/`, paper
   materials under `manuscript/`.
 
-## Closure Strategy Contract
+## Retained NPI Strategy Contract
 
-The model layer exposes independent closure mechanisms through explicit
-methods. Each has its own mixin and public model instead of sharing a generic
-`closure.py` implementation:
+The public model surface contains exactly two active NPI mechanisms in addition
+to the open baseline `nm_sir`:
 
-- `_mixins/closure_residence.py` implements `ResidenceClosureMixin`; the public
-  `nm_sir_residence_closure` class lives in `sir_residence_closure_model.py`.
-  Its `calc_param_from_residence_closure_strategy` method maps a closure vector
-  to explicit model parameters. For residence matrix \(R\), normalized effective
-  activity-location density \(d\), and location closure vector \(c\), it
-  reconstructs contacts as
-  \(C(c)=R^\mathsf{T}\operatorname{diag}((1-c)\odot d)R\).
-- `_mixins/closure_contact.py` implements `ContactClosureMixin`; the public
-  `nm_sir_contact_closure` class lives in `sir_contact_closure_model.py`. Its
-  `calc_param_from_contact_closure_strategy` method maps a closure vector to
-  explicit model parameters. For a group-indexed closure vector \(c\), it
-  transforms the baseline contacts according to
-  \(C(c)=D(1-c)C_0D(1-c)\), with
-  \(D(1-c)=\operatorname{diag}(1-c)\). Thus each pairwise entry becomes
-  \(C_{ij}(c)=(1-c_i)C_{0,ij}(1-c_j)\).
-- `_mixins/closure_contact_left.py` implements `LeftContactClosureMixin`; the
-  public `nm_sir_left_contact_closure` class lives in
-  `sir_left_contact_closure_model.py`. Its
-  `calc_param_from_left_contact_closure_strategy` method applies
-  \(C(c)=D(1-c)C_0\), equivalently
-  \(C(c)=(1-c)[:,\mathrm{None}]\odot C_0\). It therefore scales rows but leaves
-  the second matrix index unscaled.
+- `nm_sir_age_region_closure` selects one age-contact region and exposes four
+  setting controls in the fixed order `home`, `school`, `work`, `other`. Its
+  `calc_param_from_age_region_closure_strategy` method constructs
+  \(M(c)=\sum_s(1-c_s)M^{(s)}\) and returns the complete contact-rate, contact
+  kernel, and transmission-matrix mapping. Live simulations use
+  `set_age_region_closure` and `clear_age_region_closure`.
+- `nm_sir_age_region_screening` exposes continuous age-group screening and
+  isolation. It changes effective infectiousness through the screening
+  survival kernel while preserving the open contact matrices.
 
-`residence_closure` is the activity-location-density construction used by the
-spatial residence model. `contact_closure` is the double-sided direct
-group-contact construction, while `left_contact_closure` is its single-sided
-row-scaling alternative. The latter is orientation-sensitive: the scientific
-meaning of its action depends on what the first matrix index represents.
-
-Optimization-problem and experiment code calls the appropriate
-`calc_param_from_*_closure_strategy` method directly, then places the returned
-transmission matrix in the phase's `FinalStateParameters`. Numerical optimizer
-backends remain outside the model. A time-stepped live simulation that must
-mutate model state uses the matching explicit `set_*_closure` /
-`clear_*_closure` pair instead.
+The former residence-density, double-sided direct-contact, and left-sided
+direct-contact closure models are preserved only under
+`archive/retired_closure_strategies_20260801/`; active code must not import
+them. Optimization-problem and experiment code calls one of the two retained
+NPI parameter mappings directly and places the returned values in the phase's
+`FinalStateParameters`. Numerical optimizer backends remain outside the model.
 
 Before an empirical age-contact matrix is used, its orientation and units must
 be reconciled with the model's transmission convention. The current model
@@ -170,32 +145,28 @@ flowchart LR
 
 A formal experiment should have:
 
-- a module in `src/second_wave_dynamics/experiments/`;
+- an entry point under `experiments/`, with reusable scientific logic under
+  `src/`;
 - a config file in `config/experiments/`;
 - a Snakemake target in `workflow/rules/experiments.smk`;
 - parameters stored in config, not hard-coded in the module;
-- smoke, preflight, and main parameter sets in the same experiment config;
-- output under `outputs/experiments/<experiment>/<stage>/<parameter_set>/<version>/shard_<index>/` for preflight and main runs;
+- an optional small explicit validation parameter set plus preflight and main
+  parameter sets in the same experiment config;
+- output under `experiments/outputs/<experiment>/<stage>/<parameter_set>/<version>/shard_<index>/`;
+- logs under `experiments/logs/<experiment>/<stage>/<parameter_set>/<version>/`;
 - `result.xlsx`, `params.yaml`, and `run_metadata.json` in each shard folder.
 
-Experiment smoke tests call the same module and runner but write under
-`outputs/smoke_tests/experiments/`. Test-only scientific implementations do not
-belong in this layer.
-
-## Smoke-Test Contract
-
-Infrastructure smoke tests verify generic workflow plumbing. They live under
-`validation/smoke_tests/` and write to
-`outputs/smoke_tests/infrastructure/`. Experiment-level smoke tests use the
-formal experiment module and write to `outputs/smoke_tests/experiments/`. The
-current `frametest` is an infrastructure check, not a scientific experiment.
+Fast software validation belongs in pytest. A small scientific run, when
+needed, is an ordinary explicitly named experiment configuration rather than a
+separate workflow tier.
 
 ## Notebook Contract
 
 Jupyter notebooks are for exploration and inspection. They should not be the
 only source of a reproducible result. When a notebook produces reusable logic,
 move that logic into `src/`, declare parameters in `config/`, and expose the
-step through Snakemake.
+step through Snakemake. Generated results belong in `notebooks/outputs/`, and
+captured stdout/stderr or launcher logs belong in `notebooks/logs/`.
 
 ## Test Contract
 
