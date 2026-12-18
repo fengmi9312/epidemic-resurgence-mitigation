@@ -10,6 +10,14 @@ verification rather than reproducing command transcripts or chat history.
 
 ## 2026-12-18
 
+### Publish selected figure data alongside the code
+
+- Added the 23 original curve, grid, allocation, and selection files from four
+  curated screening-transition and sequential-vaccination data sets to Git.
+- Kept byte-identical presentation copies and all other generated data ignored.
+  Disabled Git line-ending conversion for the published tables and selection
+  record to preserve existing plot-receipt hashes.
+
 ### Define the Git publication scope for local artifacts
 
 - Extended ignore rules for local previews, figure production files, new

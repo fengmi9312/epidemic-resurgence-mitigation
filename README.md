@@ -349,8 +349,10 @@ Runtime output directories remain visible because their `.gitkeep` files define
 the ownership contract. Curated figures under `figures/plots/` are included in
 Git. Figure production files at the top of `figures/`, new progress reports,
 and downloaded literature stay local. The literature index, summaries, and
-provenance records are included in Git. Generated data selected for distribution
-can be packaged in a release alongside the source revision.
+provenance records are included in Git. Four sets of figure data for the
+screening transition and sequential vaccination studies are also tracked under
+`analysis_pipeline/outputs/`. Other generated data remain ignored and can be
+packaged separately for release.
 
 The complete directory inventory and responsibility of
 every folder are maintained in

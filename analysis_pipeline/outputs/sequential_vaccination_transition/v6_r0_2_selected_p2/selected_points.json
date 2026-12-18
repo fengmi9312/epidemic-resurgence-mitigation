@@ -1,0 +1,533 @@
+{
+  "profile": "v6",
+  "r0": 2,
+  "initial_intensity": 0.15,
+  "vaccine_budget": 0.1,
+  "selection": "same interior grid coordinate for comparing objectives; below Vmin and nonzero transitional NPI in both cases",
+  "points": [
+    {
+      "objective": "cumulative_infections",
+      "source_row": {
+        "path": "outputs/sequential_vaccination_transition/v2_restart_repair0_12_r1/chunks/chunk_12/rows/row_015.json.gz",
+        "bytes": 17864,
+        "sha256": "d0289b08d7fc34341642b0d71d76d161c8a7339aa927463a86c57c3de36bc76e"
+      },
+      "source": {
+        "buffer_policy4": [
+          3.7016255010958544e-18,
+          0.0208191132614079,
+          1.0,
+          0.9999988146142892
+        ],
+        "chunk_index": 12,
+        "contacts4": [
+          16.16449020387014,
+          15.23295182980015,
+          13.123011663509436,
+          4.708105726749094
+        ],
+        "contacts8": [
+          11.679609666709785,
+          20.519630319538702,
+          14.70054866438722,
+          15.817906629714052,
+          14.815593178408596,
+          11.535275275953786,
+          5.90493616006177,
+          3.3829587371384084
+        ],
+        "eligible_upper8": [
+          0.9899618230845426,
+          0.8452235860069004,
+          0.9351025931549998,
+          0.928509551371609,
+          0.9333254432031235,
+          0.9747692132614283,
+          1.0,
+          1.0
+        ],
+        "first8": [
+          0.10903435922391162,
+          0.23929877259378965,
+          0.1584076661605002,
+          0.16434140376555195,
+          0.16000710111718885,
+          0.12270770806471454,
+          0.058889615609956585,
+          0.033791131641190235
+        ],
+        "first_totals_per_capita": {
+          "cumulative_infections": 0.1359554813066869,
+          "deaths": 0.0005436327999719951,
+          "yll": 0.007892139054265548
+        },
+        "initial_intensity": 0.15,
+        "initial_policy4": [
+          0.2461300585537487,
+          0.1864019722992504,
+          0.1349636455387892,
+          0.0
+        ],
+        "minimum_coverage8": [
+          1.7190397107018656e-15,
+          0.6062034318946091,
+          0.2415051635538303,
+          0.7772103622420076,
+          0.0262221322875945,
+          9.086480782152614e-16,
+          1.291284927466781e-15,
+          2.7743290955024938e-15
+        ],
+        "minimum_rt": 0.999999000008472,
+        "objective": "cumulative_infections",
+        "population_weights8": [
+          0.12757997492831488,
+          0.13138060574190505,
+          0.14223586728416845,
+          0.12945756832577704,
+          0.1277359250132181,
+          0.13617088274884717,
+          0.10794589320826395,
+          0.09749328274950536
+        ],
+        "profile": "v6",
+        "r0": 2.0,
+        "r0_index": 10,
+        "row_id": "v6_cumulative_infections_r010_i015",
+        "screening_weights4": [
+          0.25896058067021993,
+          0.2716934356099455,
+          0.26390680776206527,
+          0.2054391759577693
+        ],
+        "source_code_sha256": "8dd43aabd4143f25b20c2183fd0b376d3a9c7e5a2b72a3df66b4b770052aca69",
+        "total_index": 15,
+        "total_population": 320878312.0,
+        "vmin": 0.21795934237384165,
+        "vmin_status": "validated_minimum"
+      },
+      "cell": {
+        "B_audit": {
+          "attempted_distinct_starts": 5,
+          "direct_reuse_scaled_gap": 0.0,
+          "error_count": 0,
+          "expected_distinct_starts": 5,
+          "numerical_evaluation_failure_count": 0,
+          "scaled_gap": 0.0,
+          "status": "valid_with_warnings",
+          "warnings": [
+            "finite_search_does_not_certify_global_optimality",
+            "one_or_more_optimizers_did_not_report_success"
+          ]
+        },
+        "B_kind": "numerical",
+        "C_audit": {
+          "attempted_distinct_starts": 14,
+          "direct_reuse_scaled_gap": 0.0,
+          "error_count": 0,
+          "expected_distinct_starts": 14,
+          "numerical_evaluation_failure_count": 0,
+          "scaled_gap": 0.0,
+          "status": "valid_with_warnings",
+          "warnings": [
+            "finite_search_does_not_certify_global_optimality",
+            "one_or_more_optimizers_did_not_report_success"
+          ]
+        },
+        "C_kind": "numerical",
+        "budget_index": 10,
+        "sequential": {
+          "coverage8": [
+            0.0,
+            0.4477954403818314,
+            0.0,
+            0.3180066204439481,
+            4.3556006872438886e-17,
+            2.4651903288156608e-32,
+            4.163336342344339e-17,
+            0.0
+          ],
+          "npi_total": 0.25764197043517556,
+          "objective_absolute": 86494485.68705095,
+          "objective_per_capita": 0.26955541229302826,
+          "protected8": [
+            0.0,
+            0.40301589634364826,
+            0.0,
+            0.2862059583995533,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rt_after_transition": 0.9999999849453507,
+          "screening4": [
+            0.19663927139836884,
+            5.261854673328308e-08,
+            0.004853835671252744,
+            1.0
+          ],
+          "second8": [
+            0.23563159578807585,
+            0.31391440764062406,
+            0.37893219900191777,
+            0.2999963535057187,
+            0.35726097296590903,
+            0.28614652259161455,
+            0.12940559484157985,
+            0.07126683641928297
+          ],
+          "selected_method": "sequential_propagation",
+          "third8": [
+            0.2356315957880759,
+            0.31391440764062406,
+            0.37893219900191777,
+            0.2999963535057187,
+            0.3572609729659091,
+            0.28614652259161455,
+            0.12940559484157987,
+            0.071266836419283
+          ],
+          "totals_absolute": {
+            "cumulative_infections": 86494485.68705095,
+            "deaths": 375773.27087738796,
+            "yll": 5524539.106189124
+          },
+          "totals_per_capita": {
+            "cumulative_infections": 0.26955541229302826,
+            "deaths": 0.0011710771866606802,
+            "yll": 0.017216928971469796
+          },
+          "vaccine_used": 0.09999999999999999
+        },
+        "vaccine_budget": 0.1,
+        "vaccine_only": {
+          "coverage8": [
+            0.0,
+            0.4477954403818314,
+            0.0,
+            0.3180066204439481,
+            4.3556006872438886e-17,
+            2.4651903288156608e-32,
+            4.163336342344339e-17,
+            0.0
+          ],
+          "npi_total": 0.0,
+          "objective_absolute": 125155141.58638409,
+          "objective_per_capita": 0.3900392669305244,
+          "protected8": [
+            0.0,
+            0.40301589634364826,
+            0.0,
+            0.2862059583995533,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rt_after_transition": 0.7678683171709121,
+          "screening4": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "second8": [
+            0.4124824183536328,
+            0.3977384233906035,
+            0.5246496671483387,
+            0.4044852364074374,
+            0.5089077690394168,
+            0.42178147257651705,
+            0.219114231218927,
+            0.12389918539805696
+          ],
+          "selected_method": "sequential_B",
+          "third8": [
+            0.41248241835363286,
+            0.3977384233906035,
+            0.5246496671483387,
+            0.4044852364074374,
+            0.5089077690394168,
+            0.421781472576517,
+            0.21911423121892704,
+            0.123899185398057
+          ],
+          "totals_absolute": {
+            "cumulative_infections": 125155141.58638409,
+            "deaths": 627681.8962910959,
+            "yll": 8828643.922852641
+          },
+          "totals_per_capita": {
+            "cumulative_infections": 0.3900392669305244,
+            "deaths": 0.0019561368681442572,
+            "yll": 0.02751399391197446
+          },
+          "vaccine_used": 0.09999999999999999
+        }
+      }
+    },
+    {
+      "objective": "deaths",
+      "source_row": {
+        "path": "outputs/sequential_vaccination_transition/v2_restart_partial_p2/sources/v2_restart/chunks/chunk_13/rows/row_015.json.gz",
+        "bytes": 16940,
+        "sha256": "ff5d7dc0f4fcc05ba0664bdc2f221a221401ba4aa795167c46d855b94f52f9c7"
+      },
+      "source": {
+        "buffer_policy4": [
+          0.0108529659929979,
+          0.0049938653236211,
+          1.0,
+          0.9998911717310834
+        ],
+        "chunk_index": 13,
+        "contacts4": [
+          16.16449020387014,
+          15.23295182980015,
+          13.123011663509436,
+          4.708105726749094
+        ],
+        "contacts8": [
+          11.679609666709785,
+          20.519630319538702,
+          14.70054866438722,
+          15.817906629714052,
+          14.815593178408596,
+          11.535275275953786,
+          5.90493616006177,
+          3.3829587371384084
+        ],
+        "eligible_upper8": [
+          0.9893388468942982,
+          0.8428030789625564,
+          0.9347061845417172,
+          0.9285275120403922,
+          0.9337949331752433,
+          0.9752644310227266,
+          1.0,
+          1.0
+        ],
+        "first8": [
+          0.10959503779513159,
+          0.24147722893369927,
+          0.1587644339124546,
+          0.16432523916364708,
+          0.159584560142281,
+          0.12226201207954603,
+          0.05876808846881149,
+          0.033730336451422406
+        ],
+        "first_totals_per_capita": {
+          "cumulative_infections": 0.13622816216237862,
+          "deaths": 0.0005425157090004345,
+          "yll": 0.007875223103307159
+        },
+        "initial_intensity": 0.15,
+        "initial_policy4": [
+          0.2413002409545101,
+          0.1831790948867647,
+          0.1430209102407104,
+          2.2233827045599525e-18
+        ],
+        "minimum_coverage8": [
+          5.052090580712261e-15,
+          0.6037130868672625,
+          0.2412193146556771,
+          0.7767770569262652,
+          0.0270065378633039,
+          3.358858041780058e-16,
+          5.276493078798219e-15,
+          5.433818770792053e-15
+        ],
+        "minimum_rt": 0.9999990000070318,
+        "objective": "deaths",
+        "population_weights8": [
+          0.12757997492831488,
+          0.13138060574190505,
+          0.14223586728416845,
+          0.12945756832577704,
+          0.1277359250132181,
+          0.13617088274884717,
+          0.10794589320826395,
+          0.09749328274950536
+        ],
+        "profile": "v6",
+        "r0": 2.0,
+        "r0_index": 10,
+        "row_id": "v6_deaths_r010_i015",
+        "screening_weights4": [
+          0.25896058067021993,
+          0.2716934356099455,
+          0.26390680776206527,
+          0.2054391759577693
+        ],
+        "source_code_sha256": "8dd43aabd4143f25b20c2183fd0b376d3a9c7e5a2b72a3df66b4b770052aca69",
+        "total_index": 15,
+        "total_population": 320878312.0,
+        "vmin": 0.21763560348898264,
+        "vmin_status": "validated_minimum"
+      },
+      "cell": {
+        "B_audit": {
+          "attempted_distinct_starts": 3,
+          "direct_reuse_scaled_gap": 0.0,
+          "error_count": 0,
+          "expected_distinct_starts": 3,
+          "numerical_evaluation_failure_count": 0,
+          "scaled_gap": 0.0,
+          "status": "valid_with_warnings",
+          "warnings": [
+            "finite_search_does_not_certify_global_optimality",
+            "one_or_more_optimizers_did_not_report_success"
+          ]
+        },
+        "B_kind": "numerical",
+        "C_audit": {
+          "attempted_distinct_starts": 5,
+          "direct_reuse_scaled_gap": 0.0,
+          "error_count": 0,
+          "expected_distinct_starts": 5,
+          "numerical_evaluation_failure_count": 0,
+          "scaled_gap": 0.0,
+          "status": "valid_with_warnings",
+          "warnings": [
+            "finite_search_does_not_certify_global_optimality",
+            "one_or_more_optimizers_did_not_report_success"
+          ]
+        },
+        "C_kind": "numerical",
+        "budget_index": 10,
+        "sequential": {
+          "coverage8": [
+            0.0,
+            1.419748280385971e-17,
+            0.0,
+            0.0,
+            0.0,
+            2.6020852139652103e-17,
+            0.023221978863599318,
+            0.9999999999999999
+          ],
+          "npi_total": 0.4753600189426761,
+          "objective_absolute": 285574.35944922495,
+          "objective_per_capita": 0.0008899771307984972,
+          "protected8": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.020899780977239435,
+            0.8999999999999999
+          ],
+          "rt_after_transition": 0.999999999452165,
+          "screening4": [
+            1.7164555887738686e-09,
+            0.022135399061781635,
+            0.999999994817816,
+            0.9999999684883286
+          ],
+          "second8": [
+            0.3681575426560587,
+            0.6661630546258022,
+            0.44196623985763317,
+            0.439853313070916,
+            0.4051623624586205,
+            0.31407343019556555,
+            0.1501036768718702,
+            0.03745031303504369
+          ],
+          "selected_method": "sequential_C",
+          "third8": [
+            0.3681575426560587,
+            0.6661630546258022,
+            0.44196623985763317,
+            0.439853313070916,
+            0.4051623624586205,
+            0.31407343019556555,
+            0.1501036768718702,
+            0.03745031303504369
+          ],
+          "totals_absolute": {
+            "cumulative_infections": 118298817.687508,
+            "deaths": 285574.35944922495,
+            "yll": 5201996.385318245
+          },
+          "totals_per_capita": {
+            "cumulative_infections": 0.3686719022864593,
+            "deaths": 0.0008899771307984972,
+            "yll": 0.01621174193074864
+          },
+          "vaccine_used": 0.1
+        },
+        "vaccine_budget": 0.1,
+        "vaccine_only": {
+          "coverage8": [
+            0.0,
+            1.419748280385971e-17,
+            0.0,
+            0.0,
+            0.0,
+            2.6020852139652103e-17,
+            0.023221978863599318,
+            0.9999999999999999
+          ],
+          "npi_total": 0.0,
+          "objective_absolute": 445719.04588093836,
+          "objective_per_capita": 0.0013890594322278108,
+          "protected8": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.020899780977239435,
+            0.8999999999999999
+          ],
+          "rt_after_transition": 0.592499388941115,
+          "screening4": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "second8": [
+            0.5629191065570653,
+            0.8130816348014093,
+            0.6755466893680999,
+            0.692576021770637,
+            0.6697461262763625,
+            0.5666616661831773,
+            0.30345877373548386,
+            0.0434517667272521
+          ],
+          "selected_method": "sequential_B",
+          "third8": [
+            0.5629191065570653,
+            0.8130816348014093,
+            0.6755466893680999,
+            0.692576021770637,
+            0.6697461262763625,
+            0.5666616661831773,
+            0.3034587737354838,
+            0.0434517667272521
+          ],
+          "totals_absolute": {
+            "cumulative_infections": 181005332.91376534,
+            "deaths": 445719.04588093836,
+            "yll": 8786025.775048546
+          },
+          "totals_per_capita": {
+            "cumulative_infections": 0.5640933841417283,
+            "deaths": 0.0013890594322278108,
+            "yll": 0.027381176746680672
+          },
+          "vaccine_used": 0.1
+        }
+      }
+    }
+  ]
+}

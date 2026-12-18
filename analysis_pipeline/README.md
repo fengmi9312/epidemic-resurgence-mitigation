@@ -267,6 +267,25 @@ $1,0.5,0.2,0.1,0$ defaults to
 `figures/plots/two_group_screening_coupling_age30_r0_4/`. Use
 `--output-directory` with a fresh directory under `figures/tmp/` for a copy.
 
+### Tracked figure data
+
+Four sets of existing tables are included with the source code under `outputs/`
+in this directory:
+
+- `screening_transition_examples/` contains the direct-withdrawal,
+  vaccination, and transitional-screening figure curves and allocations.
+- `sequential_vaccination_transition/v6_r0_2_selected_p2/` contains the two
+  grid CSVs from the validated p2 selection and its `selected_points.json`.
+- `sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/` contains
+  the comparison heatmaps, time curves, and allocation tables.
+- `sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/`
+  contains the prescribed-schedule curves and allocation tables.
+
+The exact file list is maintained in the root `.gitignore`. Saved tables retain
+their original bytes. Earlier presentation copies and render receipts stay
+local. Some rendering commands also require formal experiment results or
+validation receipts in the repository-root `outputs/` and `logs/`.
+
 The dependency direction remains one-way:
 
 ```text

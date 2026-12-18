@@ -61,8 +61,9 @@ exploration_pipeline/outputs/*
 exploration_pipeline/.merge_work/
 analysis_pipeline/logs/*
 !analysis_pipeline/logs/.gitkeep
-analysis_pipeline/outputs/*
-!analysis_pipeline/outputs/.gitkeep
+/analysis_pipeline/outputs/**
+!/analysis_pipeline/outputs/**/
+!/analysis_pipeline/outputs/.gitkeep
 
 # Local previews, figure production files, and progress reports
 /.tmp/
@@ -93,6 +94,31 @@ analysis_pipeline/outputs/*
 *.pt
 *.pth
 *.ckpt
+
+# Data for the curated screening transition and sequential figures
+!/analysis_pipeline/outputs/screening_transition_examples/day400_withdraw550_day700_cumulative/transitional_npi_allocation.csv
+!/analysis_pipeline/outputs/screening_transition_examples/day400_withdraw550_day700_cumulative/transitional_withdraw550_day700.csv
+!/analysis_pipeline/outputs/screening_transition_examples/day400_withdraw550_day700_cumulative/vaccination_allocation.csv
+!/analysis_pipeline/outputs/screening_transition_examples/day400_withdraw550_day700_cumulative/vaccination_day400.csv
+!/analysis_pipeline/outputs/screening_transition_examples/direct_withdraw200_day700_cumulative/curve.csv
+!/analysis_pipeline/outputs/screening_transition_examples/direct_withdraw200_day700_cumulative/initial_npi_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_selected_p2/selected_points.json
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_selected_p2/v6_cumulative_infections_r0_2.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_selected_p2/v6_deaths_r0_2.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/cumulative_infections_heatmap.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/cumulative_infections_time_curves.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/cumulative_infections_transitional_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/cumulative_infections_vaccination_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/deaths_heatmap.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/deaths_time_curves.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/deaths_transitional_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_rebound_comparisons/v1/deaths_vaccination_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/cumulative_infections_curve.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/cumulative_infections_transitional_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/cumulative_infections_vaccination_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/deaths_curve.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/deaths_transitional_allocation.csv
+!/analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_time_examples_immediate_c/deaths_vaccination_allocation.csv
 
 # editor/system
 .codex/

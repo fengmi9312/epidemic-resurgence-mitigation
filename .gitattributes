@@ -1,2 +1,6 @@
 # The screening manifests identify this historical source by its exact bytes.
 config/experiments/screening_tolerances_v1.second_wave_configuration.py.txt -text
+
+# Plot receipts identify these figure data files by their exact bytes.
+analysis_pipeline/outputs/**/*.csv -text
+analysis_pipeline/outputs/sequential_vaccination_transition/v6_r0_2_selected_p2/selected_points.json -text

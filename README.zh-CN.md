@@ -246,7 +246,7 @@ population-reciprocal 两种接触矩阵版本。Loader 不再接受旧 schema-v
 
 ## 项目结构
 
-下图只展示 Git 可见的项目骨架。被 `.gitignore` 整体忽略的目录，包括本地环境与缓存、`archive/`、`data_assets/`、`manuscript/` 和生成的 `figures/tmp/`，均不列入其中。运行产物目录通过 `.gitkeep` 保留其职责边界，因此仍显示在结构中。`figures/plots/` 中的正式图纳入 Git。`figures/` 顶层的制图素材、新的进展报告和下载的文献保存在本地。文献索引、摘要和来源记录纳入 Git。选定公开的生成数据可以打包到与源代码版本对应的 Release。
+下图只展示 Git 可见的项目骨架。被 `.gitignore` 整体忽略的目录，包括本地环境与缓存、`archive/`、`data_assets/`、`manuscript/` 和生成的 `figures/tmp/`，均不列入其中。运行产物目录通过 `.gitkeep` 保留其职责边界，因此仍显示在结构中。`figures/plots/` 中的正式图纳入 Git。`figures/` 顶层的制图素材、新的进展报告和下载的文献保存在本地。文献索引、摘要和来源记录纳入 Git。`analysis_pipeline/outputs/` 中用于筛查过渡和顺序接种正式图的四组数据也纳入 Git。其余生成数据继续忽略，可单独打包到 Release。
 
 所有目录及其用途的完整清单维护在
 [`docs/RepositoryStructure.md`](docs/RepositoryStructure.md)。

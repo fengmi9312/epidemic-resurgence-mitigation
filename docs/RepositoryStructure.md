@@ -23,6 +23,13 @@ Containment-of-Second-Wave-Dynamics/
 │   ├── scripts/
 │   ├── script_tmp/
 │   ├── outputs/
+│   │   ├── screening_transition_examples/
+│   │   │   ├── day400_withdraw550_day700_cumulative/
+│   │   │   └── direct_withdraw200_day700_cumulative/
+│   │   └── sequential_vaccination_transition/
+│   │       ├── v6_r0_2_rebound_comparisons/v1/
+│   │       ├── v6_r0_2_selected_p2/
+│   │       └── v6_r0_2_time_examples_immediate_c/
 │   └── logs/
 ├── config/
 │   ├── experiments/
@@ -145,7 +152,7 @@ Containment-of-Second-Wave-Dynamics/
 | `analysis_pipeline/scripts/screening_transition_objective_refinement.py` | Independently replays the8,510 selected cells, promotes genuine objective improvements into separate per-version/objective companions, and applies their buffer-only patches to validated original grids. Full search histories remain in their hashed exploration owners. |
 | `exploration_pipeline/prototypes/screening_policy_dependency_refinement.py` | Local18-cell v5_c transition and814-cell v6_d initial-policy repair; exact-budget global/multistart searches and fresh dependent vaccination/transition calculations use the matching v3 exploration owners. |
 | `analysis_pipeline/scripts/screening_policy_dependency_refinement.py` | Direct phase replay, distinct-seed optimization audits and latest companion promotion/loader; supplies updated summary fields and eight-age vaccine allocation to scoped curated rendering. |
-| `analysis_pipeline/outputs/` | Derived plot-ready tables and provenance when a plot needs data not already present in a formal aggregate. |
+| `analysis_pipeline/outputs/` | Derived plot-ready tables and provenance. Git includes the selected screening-transition and sequential-vaccination figure data described in the [analysis README](../analysis_pipeline/README.md#tracked-figure-data). Other generated files are ignored. |
 | `analysis_pipeline/logs/` | Analysis, rendering, and plotting-cache logs; the active plotting commands keep their Matplotlib cache here. |
 | `config/experiments/` | Declarative formal-experiment parameters for age-structured United States optimization families. Closure uses `second_wave_dynamics/v1`, `first_opt_dynamics/v2`, `second_opt_dynamics/v1`, and `closure_penalty/contact_v1`, with equal-setting companions to the free and fixed-first studies. The fixed/free screening and free NPI-on continuation families use calibrated `v5`, `v6`, and `v7` profiles for 90%, 80%, and 70% unit-rate effective-infectiousness reductions, while the terminal screening penalty R0 sweep fixes `v6`. The small single-group benchmark keeps its fixed contract directly in its model module. Superseded screening configurations are archived outside the Git-visible inventory. |
 | `config/preprocessing/` | Data-source and preprocessing contracts for mixing, IFR, and life-expectancy/YLL inputs. |
