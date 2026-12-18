@@ -1,0 +1,10 @@
+{
+  "version": "r0_2_v1",
+  "r0": 2,
+  "initial_indices": [0, 100],
+  "budget_indices": [0, 100],
+  "objectives": ["cumulative_infections", "deaths"],
+  "closure_resource": "contact_weighted_nonhome",
+  "example": {"initial_index": 60, "budget_index": 10},
+  "scaled_gap_max": 1e-6
+}

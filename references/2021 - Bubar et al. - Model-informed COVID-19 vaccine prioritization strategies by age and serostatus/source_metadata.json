@@ -1,0 +1,17 @@
+{
+  "title": "Model-informed COVID-19 vaccine prioritization strategies by age and serostatus",
+  "doi": "10.1126/science.abe6959",
+  "pmcid": "PMC7963218",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7963218/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:19:13.099043+00:00",
+  "files": [
+    {
+      "filename": "2021 - Bubar et al. - Model-informed COVID-19 vaccine prioritization strategies by age and serostatus.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7963218.1/PMC7963218.1.pdf",
+      "bytes": 395019,
+      "sha256": "badbfe398880981505e6bba7b1609da4d1f8dcfd7bef240a423715d331dbfae4"
+    }
+  ]
+}

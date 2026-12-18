@@ -80,29 +80,4 @@ def effective_reproduction_number(susceptible: ArrayLike, transmission_matrix: A
     return float(np.max(np.real(np.linalg.eigvals(next_generation_matrix))))
 
 
-def effective_reproduction_number_and_susceptible_gradient(susceptible: ArrayLike, transmission_matrix: ArrayLike, effective_infectiousness: ArrayLike) -> tuple[float, NDArray[np.float64]]:
-    """Return Rt and its analytic gradient with respect to susceptible mass."""
-    susceptible_array, matrix, effective_array = _reproduction_inputs(susceptible, transmission_matrix, effective_infectiousness)
-    scaled_transmission = matrix * effective_array[None, :]
-    next_generation_matrix = susceptible_array[:, None] * scaled_transmission
-    eigenvalues, right_eigenvectors = np.linalg.eig(next_generation_matrix)
-    dominant_index = int(np.argmax(np.real(eigenvalues)))
-    dominant_eigenvalue = eigenvalues[dominant_index]
-    if eigenvalues.size > 1:
-        separations = np.abs(eigenvalues - dominant_eigenvalue)
-        separations[dominant_index] = np.inf
-        separation_tolerance = 1e-10 * max(1.0, float(abs(dominant_eigenvalue)))
-        if float(np.min(separations)) <= separation_tolerance:
-            raise RuntimeError("dominant eigenvalue is not simple; its susceptible gradient is undefined")
-    left_eigenvalues, left_eigenvectors = np.linalg.eig(next_generation_matrix.T)
-    left_index = int(np.argmin(np.abs(left_eigenvalues - dominant_eigenvalue)))
-    right_vector = np.real(right_eigenvectors[:, dominant_index])
-    left_vector = np.real(left_eigenvectors[:, left_index])
-    normalizer = float(left_vector @ right_vector)
-    if abs(normalizer) < 1e-12:
-        raise RuntimeError("dominant eigenvector normalization is numerically unstable")
-    gradient = left_vector * (scaled_transmission @ right_vector) / normalizer
-    return float(np.real(dominant_eigenvalue)), np.asarray(gradient, dtype=float)
-
-
-__all__ = ["effective_reproduction_number", "effective_reproduction_number_and_susceptible_gradient", "infection_probability_from_exposures"]
+__all__ = ["effective_reproduction_number", "infection_probability_from_exposures"]

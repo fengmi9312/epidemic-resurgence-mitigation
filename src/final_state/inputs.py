@@ -8,7 +8,6 @@ from typing import Any
 import numpy as np
 
 from ..support.tensors import is_torch_tensor, require_torch, to_torch_tensor
-from ..support.utilities import available_history_length, reverse_history_stop
 
 
 @dataclass(frozen=True)
@@ -18,10 +17,6 @@ class EpidemicState:
     total: Any
     susceptible: Any
     removed: Any
-
-    def updated(self, **changes) -> "EpidemicState":
-        """Return a copy with explicitly replaced state fields."""
-        return replace(self, **changes)
 
 
 @dataclass(frozen=True)
@@ -37,36 +32,14 @@ class FinalStateParameters:
         return replace(self, **changes)
 
 
-def memory_term_from_model(model) -> np.ndarray:
-    """Extract the model's baseline residual infection-age contribution.
-
-    This adapter reads model state but performs no prediction and does not
-    mutate the model. An intervention may transform the returned value when it
-    constructs the ``FinalStateParameters`` for a particular phase.
-    """
-
-    current_step = int(model.get_attr("current_step"))
-    cumulative_length = int(model.get_attr("cum_len"))
-    head = reverse_history_stop(current_step, cumulative_length)
-    tail = available_history_length(current_step, cumulative_length)
-    incoming_infections = np.asarray(model.get_attr("i_in"), dtype=float)
-    infectiousness_kernel = np.asarray(model.get_attr("lambda_arr"), dtype=float)
-    removal_survival = np.asarray(model.get_attr("srv_rem"), dtype=float)
-    active_infections = np.asarray(model.get_attr("i"), dtype=float)
-    effective_infectiousness = np.asarray(model.get_attr("lambda_eff"), dtype=float).copy()
-    recent_incoming = incoming_infections[current_step:head:-1]
-    memory_term = (infectiousness_kernel[:tail] * recent_incoming * removal_survival[:tail]).sum(axis=0)
-    memory_term = memory_term - effective_infectiousness * active_infections[current_step]
-    return np.asarray(memory_term, dtype=float)
-
-
 def epidemic_state_from_model(model, *, total=None, susceptible=None, removed=None) -> EpidemicState:
     """Create an immutable epidemic-state snapshot from a stateful model."""
 
-    current_susceptible = np.asarray(model.get_dist("s"), dtype=float).copy()
-    current_removed = np.asarray(model.get_dist("r"), dtype=float).copy()
+    current_susceptible = np.asarray(model.susceptible, dtype=float).copy()
+    current_removed = np.asarray(model.removed, dtype=float).copy()
+    current_total = np.asarray(getattr(model, "epidemic_total", np.ones_like(current_susceptible)), dtype=float).copy()
     return EpidemicState(
-        total=np.ones_like(current_susceptible) if total is None else np.asarray(total, dtype=float).copy(),
+        total=current_total if total is None else np.asarray(total, dtype=float).copy(),
         susceptible=current_susceptible if susceptible is None else np.asarray(susceptible, dtype=float).copy(),
         removed=current_removed if removed is None else np.asarray(removed, dtype=float).copy(),
     )
@@ -75,9 +48,9 @@ def epidemic_state_from_model(model, *, total=None, susceptible=None, removed=No
 def final_state_parameters_from_model(model, *, transmission_matrix=None, effective_infectiousness=None, memory_term=None) -> FinalStateParameters:
     """Create immutable baseline phase parameters from a model."""
 
-    matrix = model.get_attr("totmat") if transmission_matrix is None else transmission_matrix
-    effective = model.get_attr("lambda_eff") if effective_infectiousness is None else effective_infectiousness
-    memory = memory_term_from_model(model) if memory_term is None else memory_term
+    matrix = model.transmission_matrix if transmission_matrix is None else transmission_matrix
+    effective = model.effective_infectiousness if effective_infectiousness is None else effective_infectiousness
+    memory = model.final_state_memory() if memory_term is None else memory_term
     return FinalStateParameters(
         transmission_matrix=matrix.copy() if hasattr(matrix, "copy") else matrix,
         effective_infectiousness=np.asarray(effective, dtype=float).copy(),
@@ -87,27 +60,61 @@ def final_state_parameters_from_model(model, *, transmission_matrix=None, effect
 
 def final_state_parameters_after_terminal(parameters: FinalStateParameters) -> FinalStateParameters:
     """Reuse a transmission environment after a terminal state with no residual infection memory."""
-
     if is_torch_tensor(parameters.memory_term):
-        torch = require_torch()
-        memory_term = torch.zeros_like(parameters.memory_term)
+        memory_term = require_torch().zeros_like(parameters.memory_term)
     else:
         memory_term = np.zeros_like(np.asarray(parameters.memory_term, dtype=float))
     return parameters.updated(memory_term=memory_term)
 
 
+def susceptible_after_terminal(state: EpidemicState, terminal_cumulative):
+    """Validate an absolute terminal state and return the remaining susceptible mass."""
+    if not isinstance(state, EpidemicState):
+        raise TypeError("state must be an EpidemicState instance")
+    if is_torch_tensor(terminal_cumulative):
+        torch = require_torch()
+        terminal = terminal_cumulative.reshape(-1)
+        if not terminal.is_floating_point():
+            terminal = terminal.to(dtype=torch.float64)
+        total = to_torch_tensor(state.total, device=terminal.device, dtype=terminal.dtype).reshape(-1)
+        susceptible = to_torch_tensor(state.susceptible, device=terminal.device, dtype=terminal.dtype).reshape(-1)
+        if susceptible.shape != total.shape or terminal.shape != total.shape:
+            raise ValueError("state and terminal_cumulative must have the same group shape")
+        if not bool(torch.isfinite(total).all()) or bool(torch.any(total < 0.0)):
+            raise ValueError("state.total must contain finite non-negative values")
+        if not bool(torch.isfinite(susceptible).all()) or bool(torch.any((susceptible < 0.0) | (susceptible > total))):
+            raise ValueError("state.susceptible must lie between zero and state.total")
+        if not bool(torch.isfinite(terminal).all()):
+            raise ValueError("terminal_cumulative must contain finite values")
+        tolerance = 64.0 * torch.finfo(terminal.dtype).eps * torch.maximum(torch.ones_like(total), torch.abs(total))
+        if bool(torch.any(terminal < total - susceptible - tolerance)) or bool(torch.any(terminal > total + tolerance)):
+            raise ValueError("terminal_cumulative must lie between the initial cumulative state and state.total")
+        return torch.minimum(torch.maximum(total - terminal, torch.zeros_like(total)), total)
+    total = np.asarray(state.total, dtype=float).reshape(-1)
+    susceptible = np.asarray(state.susceptible, dtype=float).reshape(-1)
+    terminal = np.asarray(terminal_cumulative, dtype=float).reshape(-1)
+    if susceptible.shape != total.shape or terminal.shape != total.shape:
+        raise ValueError("state and terminal_cumulative must have the same group shape")
+    if np.any(~np.isfinite(total)) or np.any(total < 0.0):
+        raise ValueError("state.total must contain finite non-negative values")
+    if np.any(~np.isfinite(susceptible)) or np.any(susceptible < 0.0) or np.any(susceptible > total):
+        raise ValueError("state.susceptible must lie between zero and state.total")
+    if np.any(~np.isfinite(terminal)):
+        raise ValueError("terminal_cumulative must contain finite values")
+    tolerance = 64.0 * np.finfo(float).eps * np.maximum(1.0, np.abs(total))
+    if np.any(terminal < total - susceptible - tolerance) or np.any(terminal > total + tolerance):
+        raise ValueError("terminal_cumulative must lie between the initial cumulative state and state.total")
+    return np.clip(total - terminal, 0.0, total)
+
+
 def epidemic_state_after_terminal(state: EpidemicState, terminal_cumulative) -> EpidemicState:
     """Carry one terminal cumulative state into the next outbreak phase."""
-
-    if is_torch_tensor(terminal_cumulative):
-        terminal = terminal_cumulative.reshape(-1)
-        total = to_torch_tensor(state.total, device=terminal.device, dtype=terminal.dtype).reshape(-1)
+    susceptible = susceptible_after_terminal(state, terminal_cumulative)
+    if is_torch_tensor(susceptible):
+        total = to_torch_tensor(state.total, device=susceptible.device, dtype=susceptible.dtype).reshape(-1)
     else:
-        terminal = np.asarray(terminal_cumulative, dtype=float).reshape(-1)
         total = np.asarray(state.total, dtype=float).reshape(-1)
-    if total.shape != terminal.shape:
-        raise ValueError("terminal_cumulative must match the epidemic-state group shape")
-    return EpidemicState(total=total, susceptible=total - terminal, removed=terminal)
+    return EpidemicState(total=total, susceptible=susceptible, removed=total - susceptible)
 
 
 __all__ = [
@@ -117,5 +124,5 @@ __all__ = [
     "epidemic_state_from_model",
     "final_state_parameters_after_terminal",
     "final_state_parameters_from_model",
-    "memory_term_from_model",
+    "susceptible_after_terminal",
 ]

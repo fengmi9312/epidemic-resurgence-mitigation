@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "study": "joint_vaccination_transition",
+  "version": "v1",
+  "profiles": ["v5", "v6", "v7"],
+  "objectives": ["cumulative_infections", "deaths", "yll"],
+  "r0_values": [2.0, 5.0, 8.0, 11.0],
+  "initial_intensity": {"start": 0.0, "step": 0.01, "count": 101},
+  "vaccine_budget": {"start": 0.0, "step": 0.01, "count": 101},
+  "search": {
+    "seed": 20261031,
+    "de_repeats": 2,
+    "de_maxiter": 80,
+    "de_population": 72,
+    "de_tol": 1e-8,
+    "de_atol": 1e-10,
+    "local_starts": 8,
+    "local_maxiter": 200,
+    "local_ftol": 1e-11,
+    "local_eps": 1e-7,
+    "agreement_scaled_tolerance": 1e-6,
+    "retry_repeats": 1,
+    "retry_maxiter": 160,
+    "neighbor_local_starts": 3,
+    "budget_refinement_passes": 2
+  },
+  "artifacts": {
+    "output_root": "outputs/joint_vaccination_transition/v1",
+    "log_root": "logs/joint_vaccination_transition/v1"
+  }
+}

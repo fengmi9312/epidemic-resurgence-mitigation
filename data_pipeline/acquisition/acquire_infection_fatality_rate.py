@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -16,6 +15,8 @@ from uuid import uuid4
 import xml.etree.ElementTree as ET
 
 import requests
+
+from data_pipeline.file_ops import sha256_file
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -38,14 +39,6 @@ REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; Containment-of-Second-Wave-Dynamics data acquisition)",
     "Accept": "application/xml,text/xml;q=0.9,*/*;q=0.1",
 }
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _normalized_text(element: ET.Element) -> str:

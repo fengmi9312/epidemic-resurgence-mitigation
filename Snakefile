@@ -9,7 +9,6 @@ ANALYSIS_PYTHON = config["runtime"]["analysis_python"]
 rule all:
     input:
         config["age_region_preprocessing"]["outputs"]["complete_validation"],
-        config["age_region_preprocessing"]["outputs"]["smoke_validation"],
         config["infection_fatality_rate_preprocessing"]["outputs"]["validation"],
         config["life_expectancy_preprocessing"]["outputs"]["validation"],
 

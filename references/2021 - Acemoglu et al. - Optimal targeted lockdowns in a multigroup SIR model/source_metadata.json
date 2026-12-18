@@ -1,0 +1,21 @@
+{
+  "title": "Optimal targeted lockdowns in a multigroup SIR model",
+  "doi": "10.1257/aeri.20200590",
+  "landing_page": "https://www.aeaweb.org/articles?id=10.1257/aeri.20200590",
+  "acquisition_source": "MIT Economics author-hosted published article and AEA supplemental appendix",
+  "downloaded_at_utc": "2026-08-09T23:23:49.090212+00:00",
+  "files": [
+    {
+      "filename": "2021 - Acemoglu et al. - Optimal targeted lockdowns in a multigroup SIR model.pdf",
+      "source_url": "https://economics.mit.edu/sites/default/files/publications/Optimal%20Tageted%20Lockdowns%20in%20a%20Multi-Group%20SIR%20Mod.pdf",
+      "bytes": 748030,
+      "sha256": "e4f9ebc78b59874a6c7c88825b0b42654e8ec78efbc1db87ecb4ee5317865a27"
+    },
+    {
+      "filename": "15731.pdf",
+      "source_url": "https://www.aeaweb.org/content/file?id=15731",
+      "bytes": 770875,
+      "sha256": "cb65c852c1e0a51440f6936b1e088085c49b3014fc7988b216dbab66dc9d593f"
+    }
+  ]
+}

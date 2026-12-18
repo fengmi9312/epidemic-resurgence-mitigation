@@ -1,0 +1,29 @@
+{
+  "title": "Projecting social contact matrices in 152 countries using contact surveys and demographic data",
+  "doi": "10.1371/journal.pcbi.1005697",
+  "pmcid": "PMC5609774",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5609774/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:18:41.650157+00:00",
+  "files": [
+    {
+      "filename": "2017 - Prem et al. - Projecting social contact matrices in 152 countries using contact surveys and demographic data.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5609774.1/PMC5609774.1.pdf",
+      "bytes": 7804315,
+      "sha256": "7acafaf6edcedc68594bc1e7857c0db047f5551d98de3498c023acff0ec9b418"
+    },
+    {
+      "filename": "pcbi.1005697.s001.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5609774.1/pcbi.1005697.s001.pdf",
+      "bytes": 16525038,
+      "sha256": "e694f35c86d8614a87cfb7c6b2c4c03971051ee88b22961e9d963102003a1c75"
+    },
+    {
+      "filename": "pcbi.1005697.s002.zip",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC5609774.1/pcbi.1005697.s002.zip",
+      "bytes": 2908850,
+      "sha256": "ad873e27f736373a947ea6ba2ee305c0864514e50b98831b5fe1ae2106c4dd92"
+    }
+  ]
+}

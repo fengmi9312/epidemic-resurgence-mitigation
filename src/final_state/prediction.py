@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy import sparse
 
 from ..epidemiology.final_size import solve_multigroup_final_size
 from ..support.tensors import is_torch_tensor, require_torch, resolve_torch_device_dtype, to_torch_tensor
@@ -33,9 +32,6 @@ class FinalStateSequenceResult:
 
     def __len__(self) -> int:
         return len(self.cumulative)
-
-    def __getitem__(self, index):
-        return self.cumulative[index]
 
 
 def _contains_torch(*values: Any) -> bool:
@@ -121,50 +117,10 @@ def predict_final_state(state: EpidemicState, parameters: FinalStateParameters, 
 
     effective = np.asarray(parameters.effective_infectiousness, dtype=float).reshape(-1)
     memory = np.asarray(parameters.memory_term, dtype=float).reshape(-1)
-    if sparse.issparse(parameters.transmission_matrix):
-        transmission = parameters.transmission_matrix.astype(float).tocsr()
-        next_generation_matrix = transmission.multiply(effective[None, :]).tocsr()
-    else:
-        transmission = np.asarray(parameters.transmission_matrix, dtype=float)
-        next_generation_matrix = transmission * effective[None, :]
+    transmission = np.asarray(parameters.transmission_matrix, dtype=float)
+    next_generation_matrix = transmission * effective[None, :]
     cumulative_force_offset = np.asarray(transmission @ memory, dtype=float).ravel()
-    return solve_multigroup_final_size(
-        total=state.total,
-        susceptible=state.susceptible,
-        removed=state.removed,
-        next_generation_matrix=next_generation_matrix,
-        cumulative_force_offset=cumulative_force_offset,
-        initial_guess=initial_guess,
-        atol=0.0,
-        rtol=ctol,
-        max_iterations=max_iter,
-    )
-
-
-def _parameters_with_zero_memory(parameters: FinalStateParameters) -> FinalStateParameters:
-    """Return phase parameters with a backend-compatible zero memory vector."""
-    if not isinstance(parameters, FinalStateParameters):
-        raise TypeError("parameters must be a FinalStateParameters instance")
-    effective = parameters.effective_infectiousness
-    if is_torch_tensor(effective):
-        torch = require_torch()
-        memory = torch.zeros_like(effective)
-    else:
-        memory = np.zeros_like(np.asarray(effective, dtype=float))
-    return parameters.updated(memory_term=memory)
-
-
-def predict_zero_memory_final_state(state: EpidemicState, parameters: FinalStateParameters, *, initial_guess=None, ctol: float = 1e-6, max_iter: int = 10000):
-    """Predict one terminal state while explicitly ignoring infection memory.
-
-    This wrapper is intended for a fresh epidemic phase or a phase beginning
-    after a genuinely terminal state. It does not turn the underlying
-    non-Markovian model into a memoryless model; it fixes the phase's residual
-    infection-age contribution to zero and reuses the generic final-state
-    solver.
-    """
-    zero_memory_parameters = _parameters_with_zero_memory(parameters)
-    return predict_final_state(state, zero_memory_parameters, initial_guess=initial_guess, ctol=ctol, max_iter=max_iter)
+    return solve_multigroup_final_size(total=state.total, susceptible=state.susceptible, removed=state.removed, next_generation_matrix=next_generation_matrix, cumulative_force_offset=cumulative_force_offset, initial_guess=initial_guess, atol=0.0, rtol=ctol, max_iterations=max_iter)
 
 
 def _initial_cumulative_like(state: EpidemicState, reference):
@@ -200,31 +156,4 @@ def predict_final_state_sequence(initial_state: EpidemicState, phase_parameters:
     return FinalStateSequenceResult(cumulative=tuple(cumulative_states), incremental=tuple(incremental_states))
 
 
-def predict_zero_memory_final_state_sequence(initial_state: EpidemicState, phase_parameters: Sequence[FinalStateParameters], *, initial_guesses: Sequence[Any | None] | None = None, ctol: float = 1e-6, max_iter: int = 10000) -> FinalStateSequenceResult:
-    """Predict terminal-separated phases with zero memory in every phase.
-
-    The first phase is also forced to zero memory. Use the generic sequence
-    predictor instead when starting from a live epidemic snapshot whose
-    infection-age history must contribute to the final-state equation.
-    """
-    phases = tuple(phase_parameters)
-    zero_memory_phases = tuple(_parameters_with_zero_memory(parameters) for parameters in phases)
-    return predict_final_state_sequence(initial_state, zero_memory_phases, initial_guesses=initial_guesses, ctol=ctol, max_iter=max_iter)
-
-
-def final_state_value(final_state, weights):
-    """Return a weighted scalar summary of an already predicted state."""
-    if is_torch_tensor(final_state):
-        weights_t = to_torch_tensor(weights, device=final_state.device, dtype=final_state.dtype).reshape(-1)
-        return final_state @ weights_t
-    return np.asarray(final_state, dtype=float) @ np.asarray(weights, dtype=float)
-
-
-__all__ = [
-    "FinalStateSequenceResult",
-    "final_state_value",
-    "predict_final_state",
-    "predict_final_state_sequence",
-    "predict_zero_memory_final_state",
-    "predict_zero_memory_final_state_sequence",
-]
+__all__ = ["FinalStateSequenceResult", "predict_final_state", "predict_final_state_sequence"]

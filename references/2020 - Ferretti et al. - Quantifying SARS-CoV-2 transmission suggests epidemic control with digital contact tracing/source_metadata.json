@@ -1,0 +1,17 @@
+{
+  "title": "Quantifying SARS-CoV-2 transmission suggests epidemic control with digital contact tracing",
+  "doi": "10.1126/science.abb6936",
+  "pmcid": "PMC7164555",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7164555/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:18:45.210165+00:00",
+  "files": [
+    {
+      "filename": "2020 - Ferretti et al. - Quantifying SARS-CoV-2 transmission suggests epidemic control with digital contact tracing.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7164555.1/PMC7164555.1.pdf",
+      "bytes": 630650,
+      "sha256": "59bc2b10d12a0fb1c62110b980d0885ea377d333200b7ec0229cf68f2a6dc968"
+    }
+  ]
+}

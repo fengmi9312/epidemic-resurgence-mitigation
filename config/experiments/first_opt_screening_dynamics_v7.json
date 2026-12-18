@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "study": {
+    "name": "first_opt_screening_dynamics",
+    "version": "v7",
+    "description": "United States fixed-total first-final screening optimization calibrated to a 70% unit-rate effective-infectiousness reduction, with minimum vaccination and temporary buffer-screening continuations.",
+    "effective_infectiousness_reduction_percent": 70,
+    "region_code": "840",
+    "objectives": ["cumulative_infections", "deaths", "yll"],
+    "contact_variant": "reciprocal",
+    "r0": {"start": 1.0, "step": 0.1, "count": 101},
+    "screening_total": {"start": 0.0, "step": 0.01, "count": 101},
+    "final_state_contract": "absolute cumulative terminal states by age"
+  },
+  "inputs": {
+    "mixing_dataset": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.npz",
+    "mixing_metadata": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.metadata.json",
+    "mixing_validation": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.validation.json",
+    "risk_weights": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/yll_weights_model_age.csv",
+    "risk_metadata": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/metadata.json",
+    "risk_validation": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/validation.json"
+  },
+  "model": {
+    "initial_infection": 0.002,
+    "time_step_days": 0.01,
+    "survival_steps": 3001,
+    "weibull_shape": 2.826,
+    "weibull_scale_days": 5.665,
+    "search_ctol": 1e-9,
+    "strict_ctol": 1e-11,
+    "max_final_state_iterations": 100000,
+    "later_wave_contract": "infinitesimal reintroduction, major-outbreak branch"
+  },
+  "screening": {
+    "group_labels": ["0-19", "20-39", "40-59", "60+"],
+    "model_age_to_screening_group": [0, 0, 1, 1, 2, 2, 3, 3],
+    "bounds": [[0.0, 1.0], [0.0, 1.0], [0.0, 1.0], [0.0, 1.0]],
+    "weibull_shape": 3.0,
+    "weibull_scale_days": 4.198179362913628
+  },
+  "search": {
+    "base_seed": 20260908,
+    "fixed_slsqp_start_count": 32,
+    "buffer_secondary_slsqp_start_count": 16,
+    "slsqp_max_iterations": 200,
+    "slsqp_ftol": 1e-11,
+    "slsqp_eps": 1e-7,
+    "buffer_de_repeats": 3,
+    "buffer_de_max_iterations": 80,
+    "buffer_de_population_size": 8,
+    "buffer_de_tolerance": 1e-7,
+    "buffer_de_absolute_tolerance": 1e-9,
+    "buffer_retry_repeats": 5,
+    "buffer_retry_max_iterations": 160,
+    "agreement_absolute_tolerances": {"cumulative_infections": 1.0, "deaths": 1.0, "yll": 1.0},
+    "buffer_primary_tie_absolute_tolerances": {"cumulative_infections": 1.0, "deaths": 1.0, "yll": 1.0},
+    "secondary_screening_total_tolerance": 1e-8,
+    "buffer_rt_threshold_tolerance": 1e-10
+  },
+  "vaccination": {
+    "allocation_interpretation": "susceptible_targeted_coverage_equivalent",
+    "efficacy": 0.9,
+    "rt_target": 0.999999,
+    "inequality_tolerance": 1e-8,
+    "local_start_count": 12,
+    "slsqp_max_iterations": 400,
+    "slsqp_ftol": 1e-11,
+    "slsqp_eps": 1e-7,
+    "agreement_total_coverage_tolerance": 1e-9
+  },
+  "runtime": {
+    "default_workers": 8,
+    "cell_block_size": 4,
+    "shard_cell_count": 64,
+    "thread_environment": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1"}
+  },
+  "artifacts": {
+    "output_root": "outputs/first_opt_screening_dynamics/v7",
+    "log_root": "logs/first_opt_screening_dynamics/v7",
+    "summary_filename": "summary.csv.gz",
+    "age_distribution_filename": "age_distributions.csv.gz",
+    "metadata_filename": "run_metadata.json",
+    "validation_filename": "validation.json"
+  }
+}

@@ -4,38 +4,23 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-READ_ONLY_REPO_DIRS = tuple(REPO_ROOT / name for name in ("AnalysisData", "AnalysisDataTmp", "ExperimentalData", "ExperimentalDataTmp", "Figure"))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from data_pipeline.file_ops import require_writable_repo_output, sha256_file
+
 ANCHOR_AGES = [0, 1, *range(5, 85, 5), 85]
 YLL_AGE_LABELS = [*[f"{start}-{start + 4}" for start in range(0, 85, 5)], "85+"]
 MODEL_AGE_LABELS = [*[f"{start}-{start + 9}" for start in range(0, 70, 10)], "70+"]
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def require_writable_repo_output(value: str | Path) -> Path:
-    path = Path(value).resolve()
-    try:
-        path.relative_to(REPO_ROOT)
-    except ValueError as exc:
-        raise ValueError(f"validation output must stay inside the repository: {path}") from exc
-    if any(path == root or root in path.parents for root in READ_ONLY_REPO_DIRS):
-        raise ValueError(f"validation output cannot be written under a read-only project directory: {path}")
-    return path
 
 
 def _validate_key_contract(frame: pd.DataFrame, age_column: str, expected_ages: list[object], country_count: int) -> None:

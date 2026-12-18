@@ -1,8 +1,16 @@
-"""External final-state state, parameter, prediction, and differentiation APIs."""
+"""State and final-state prediction APIs for epidemic terminal states."""
 
-from .gradients import final_state_value_and_gradient
-from .inputs import EpidemicState, FinalStateParameters, epidemic_state_after_terminal, epidemic_state_from_model, final_state_parameters_after_terminal, final_state_parameters_from_model, memory_term_from_model
-from .prediction import FinalStateSequenceResult, final_state_value, predict_final_state, predict_final_state_sequence, predict_zero_memory_final_state, predict_zero_memory_final_state_sequence
+from .diagnostics import reproduction_number_after_terminal
+from .inputs import (
+    EpidemicState,
+    FinalStateParameters,
+    epidemic_state_after_terminal,
+    epidemic_state_from_model,
+    final_state_parameters_after_terminal,
+    final_state_parameters_from_model,
+    susceptible_after_terminal,
+)
+from .prediction import FinalStateSequenceResult, predict_final_state, predict_final_state_sequence
 
 __all__ = [
     "EpidemicState",
@@ -12,11 +20,8 @@ __all__ = [
     "epidemic_state_from_model",
     "final_state_parameters_after_terminal",
     "final_state_parameters_from_model",
-    "final_state_value",
-    "final_state_value_and_gradient",
-    "memory_term_from_model",
     "predict_final_state",
     "predict_final_state_sequence",
-    "predict_zero_memory_final_state",
-    "predict_zero_memory_final_state_sequence",
+    "reproduction_number_after_terminal",
+    "susceptible_after_terminal",
 ]

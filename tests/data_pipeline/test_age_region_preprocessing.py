@@ -2,10 +2,50 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
 import numpy as np
 import pandas as pd
+import yaml
 
-from data_pipeline.preprocessing.build_age_region_mixing_inputs import AGE_LABELS, PopulationRegion, RawContactRegion, aggregate_aligned_age_groups, aggregate_population_age_groups, aggregate_prem_age_groups, align_contact_and_population, balance_contact_rates_by_population, parse_contact_frame, resolve_population_region_name
+from data_pipeline.preprocessing.build_age_region_mixing_inputs import AGE_LABELS, PopulationRegion, RawContactRegion, aggregate_aligned_age_groups, aggregate_population_age_groups, aggregate_prem_age_groups, align_contact_and_population, balance_contact_rates_by_population, parse_args, parse_contact_frame, resolve_population_region_name
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_age_region_cli_builds_the_complete_catalogue_without_profiles(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["build_age_region_mixing_inputs.py", "--config", "inputs.yaml"])
+
+    arguments = parse_args()
+
+    assert arguments.config == "inputs.yaml"
+    assert not hasattr(arguments, "profile")
+
+
+def test_active_config_exposes_only_complete_age_region_outputs():
+    document = yaml.safe_load((ROOT / "config/preprocessing/age_region_mixing_inputs.yaml").read_text(encoding="utf-8"))
+    config = document["age_region_preprocessing"]
+
+    assert "profiles" not in config
+    assert set(config["outputs"]) == {"complete_npz", "complete_metadata", "complete_validation"}
+
+
+def test_data_rules_track_the_shared_file_helpers():
+    source = (ROOT / "workflow/rules/data.smk").read_text(encoding="utf-8")
+
+    assert 'DATA_FILE_OPS = "data_pipeline/file_ops.py"' in source
+    for rule_name in (
+        "age_region_mixing_complete",
+        "validate_age_region_mixing_complete",
+        "build_infection_fatality_rate",
+        "validate_infection_fatality_rate",
+        "build_life_expectancy_yll",
+        "validate_life_expectancy_yll",
+    ):
+        rule = source.split(f"rule {rule_name}:", 1)[1].split("\n\nrule ", 1)[0]
+        assert "file_ops=DATA_FILE_OPS" in rule
 
 
 def test_contact_parser_detects_headered_and_headerless_source_layouts():

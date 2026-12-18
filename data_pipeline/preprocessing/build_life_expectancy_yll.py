@@ -17,11 +17,10 @@ import pandas as pd
 import pdfplumber
 import yaml
 
-from data_pipeline.acquisition.acquire_age_region_inputs import sha256_file
+from data_pipeline.file_ops import repository_display_path as display_path, require_writable_repo_output, sha256_file
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-READ_ONLY_REPO_DIRS = tuple(REPO_ROOT / name for name in ("AnalysisData", "AnalysisDataTmp", "ExperimentalData", "ExperimentalDataTmp", "Figure"))
 WHO_AGE_ANCHORS = {
     "AGEGROUP_YEARS00-01": 0,
     "AGEGROUP_YEARS01-04": 1,
@@ -40,24 +39,6 @@ HONG_KONG_M49 = "344"
 def resolve_path(value: str | Path) -> Path:
     path = Path(value)
     return path.resolve() if path.is_absolute() else (REPO_ROOT / path).resolve()
-
-
-def require_writable_repo_output(value: str | Path) -> Path:
-    path = Path(value).resolve()
-    try:
-        path.relative_to(REPO_ROOT)
-    except ValueError as exc:
-        raise ValueError(f"life-expectancy output must stay inside the repository: {path}") from exc
-    if any(path == root or root in path.parents for root in READ_ONLY_REPO_DIRS):
-        raise ValueError(f"life-expectancy output cannot be written under a read-only project directory: {path}")
-    return path
-
-
-def display_path(path: Path) -> str:
-    try:
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        return str(path.resolve())
 
 
 def load_config(path: Path) -> dict[str, Any]:

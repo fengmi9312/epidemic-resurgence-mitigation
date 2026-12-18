@@ -1,4 +1,4 @@
-"""Tests for survival-distribution construction and conversion."""
+"""Tests for survival handling required by the closure runtime."""
 
 from __future__ import annotations
 
@@ -7,68 +7,32 @@ import pytest
 
 from src.epidemiology import (
     as_survival_matrix,
-    discrete_mean_from_survival,
-    exponential_survival,
-    gamma_mean,
-    gamma_scale_from_mean,
-    gamma_survival,
     hazard_from_survival,
-    lognormal_mean,
-    lognormal_mu_from_mean,
-    lognormal_survival,
-    pmf_from_survival,
-    survival_from_hazard,
     validate_survival,
     weibull_mean,
-    weibull_scale_from_mean,
     weibull_survival,
 )
 
 
-def test_exponential_matches_shape_one_weibull_and_gamma() -> None:
-    """Shape-one Weibull and Gamma curves are exponential curves."""
+def test_shape_one_weibull_matches_exponential_curve() -> None:
+    """A shape-one Weibull follows the exponential survival equation."""
     rate = 0.4
-    expected = exponential_survival(rate, n_steps=20, step_size=0.25)
+    time = np.arange(20, dtype=float) * 0.25
+    expected = np.exp(-rate * time)
     np.testing.assert_allclose(weibull_survival(1.0, 1.0 / rate, n_steps=20, step_size=0.25), expected)
-    np.testing.assert_allclose(gamma_survival(1.0, 1.0 / rate, n_steps=20, step_size=0.25), expected)
 
 
-def test_distribution_mean_parameter_round_trips() -> None:
-    """Mean-to-parameter helpers invert the corresponding mean formulas."""
-    target = 6.5
-    weibull_shape = 2.3
-    gamma_shape = 3.2
-    sigma = 0.7
-    weibull_scale = weibull_scale_from_mean(mean=target, shape=weibull_shape)
-    gamma_scale = gamma_scale_from_mean(mean=target, shape=gamma_shape)
-    lognormal_mu = lognormal_mu_from_mean(mean=target, sigma=sigma)
-    assert weibull_mean(shape=weibull_shape, scale=weibull_scale) == pytest.approx(target)
-    assert gamma_mean(shape=gamma_shape, scale=gamma_scale) == pytest.approx(target)
-    assert lognormal_mean(mu=lognormal_mu, sigma=sigma) == pytest.approx(target)
+def test_weibull_mean_matches_known_shape_two_value() -> None:
+    """The retained mean helper follows scale times Gamma(1 + 1 / shape)."""
+    assert weibull_mean(shape=2.0, scale=4.0) == pytest.approx(2.0 * np.sqrt(np.pi))
 
 
-def test_lognormal_survival_starts_at_one_and_decreases() -> None:
-    """The lognormal curve handles time zero without logarithm artifacts."""
-    survival = lognormal_survival(mu=1.0, sigma=0.5, n_steps=20, step_size=0.25)
-    assert survival[0] == 1.0
-    assert np.all(np.isfinite(survival))
-    assert np.all(np.diff(survival) <= 0.0)
-
-
-def test_hazard_round_trip_preserves_one_and_two_dimensional_curves() -> None:
-    """Survival-to-hazard conversion is reversible before numerical loss."""
+def test_hazard_conversion_handles_one_and_two_dimensional_curves() -> None:
+    """Conditional hazards are computed independently for each group."""
     one_dimensional = np.array([1.0, 0.8, 0.5, 0.1, 0.0])
     two_dimensional = np.column_stack([one_dimensional, np.array([1.0, 0.9, 0.7, 0.3, 0.0])])
-    np.testing.assert_allclose(survival_from_hazard(hazard_from_survival(one_dimensional)), one_dimensional)
-    np.testing.assert_allclose(survival_from_hazard(hazard_from_survival(two_dimensional)), two_dimensional)
-
-
-def test_pmf_and_discrete_left_endpoint_mean() -> None:
-    """A terminal-zero curve produces a unit-mass PMF and documented mean."""
-    survival = np.array([1.0, 0.5, 0.0])
-    np.testing.assert_allclose(pmf_from_survival(survival), np.array([0.5, 0.5]))
-    assert pmf_from_survival(survival).sum() == pytest.approx(1.0)
-    assert discrete_mean_from_survival(survival, step_size=2.0) == pytest.approx(1.0)
+    np.testing.assert_allclose(hazard_from_survival(one_dimensional), np.array([0.2, 0.375, 0.8, 1.0]))
+    np.testing.assert_allclose(hazard_from_survival(two_dimensional), np.array([[0.2, 0.1], [0.375, 2.0 / 9.0], [0.8, 4.0 / 7.0], [1.0, 1.0]]))
 
 
 def test_survival_matrix_tail_policies_are_explicit() -> None:
@@ -86,14 +50,7 @@ def test_survival_matrix_tail_policies_are_explicit() -> None:
 def test_tolerance_sized_increase_is_projected_to_a_valid_curve() -> None:
     """Accepted floating-point noise does not produce negative event mass."""
     survival = validate_survival([1.0, 0.5, 0.5 + 5e-13, 0.0], atol=1e-12)
-    assert np.all(np.diff(survival) <= 0.0)
-    assert pmf_from_survival(survival).sum() == pytest.approx(1.0)
-
-
-def test_discrete_mean_requires_complete_probability_mass() -> None:
-    """A truncated positive tail is not mislabeled as a complete mean."""
-    with pytest.raises(ValueError, match="must end at 0"):
-        discrete_mean_from_survival([1.0, 0.5, 0.1])
+    np.testing.assert_array_equal(survival, np.array([1.0, 0.5, 0.5, 0.0]))
 
 
 @pytest.mark.parametrize(
@@ -111,16 +68,8 @@ def test_invalid_survival_curves_are_rejected(survival: list[float], message: st
         validate_survival(survival)
 
 
-@pytest.mark.parametrize(
-    "builder, kwargs",
-    [
-        (exponential_survival, {"rate": -0.1}),
-        (weibull_survival, {"shape": 0.0, "scale": 2.0}),
-        (gamma_survival, {"shape": 2.0, "scale": 0.0}),
-        (lognormal_survival, {"mu": 0.0, "sigma": 0.0}),
-    ],
-)
-def test_distribution_builders_reject_invalid_parameters(builder, kwargs: dict[str, float]) -> None:
-    """Distribution constructors reject invalid rates, shapes, and scales."""
+@pytest.mark.parametrize("kwargs", [{"shape": 0.0, "scale": 2.0}, {"shape": 2.0, "scale": 0.0}])
+def test_weibull_builder_rejects_invalid_parameters(kwargs: dict[str, float]) -> None:
+    """The retained Weibull constructor rejects invalid shapes and scales."""
     with pytest.raises(ValueError):
-        builder(**kwargs, n_steps=10)
+        weibull_survival(**kwargs, n_steps=10)

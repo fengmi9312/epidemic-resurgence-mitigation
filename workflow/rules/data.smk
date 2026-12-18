@@ -2,6 +2,7 @@ import subprocess
 from pathlib import Path
 
 
+DATA_FILE_OPS = "data_pipeline/file_ops.py"
 AGE_REGION_MIXING_CONFIG = "config/preprocessing/age_region_mixing_inputs.yaml"
 AGE_REGION_MIXING_SCRIPT = "data_pipeline/preprocessing/build_age_region_mixing_inputs.py"
 AGE_REGION_MIXING_VALIDATOR = "data_pipeline/validation/validate_age_region_mixing_inputs.py"
@@ -42,7 +43,6 @@ LIFE_EXPECTANCY_OUTPUTS = LIFE_EXPECTANCY["outputs"]
 rule preprocessing:
     input:
         AGE_REGION_MIXING_OUTPUTS["complete_validation"],
-        AGE_REGION_MIXING_OUTPUTS["smoke_validation"],
         IFR_OUTPUTS["validation"],
         LIFE_EXPECTANCY_OUTPUTS["validation"],
 
@@ -50,7 +50,6 @@ rule preprocessing:
 rule age_region_preprocessing:
     input:
         AGE_REGION_MIXING_OUTPUTS["complete_validation"],
-        AGE_REGION_MIXING_OUTPUTS["smoke_validation"],
 
 
 rule infection_fatality_rate_preprocessing:
@@ -69,6 +68,7 @@ rule age_region_mixing_complete:
         population=AGE_REGION_MIXING_INPUTS["population_workbook"],
         config=AGE_REGION_MIXING_CONFIG,
         script=AGE_REGION_MIXING_SCRIPT,
+        file_ops=DATA_FILE_OPS,
         loader=AGE_REGION_MIXING_LOADER,
         loader_init=AGE_REGION_MIXING_LOADER_INIT,
     output:
@@ -78,7 +78,7 @@ rule age_region_mixing_complete:
         "data_pipeline/logs/age_region_mixing_complete.log"
     run:
         Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "complete", "--overwrite"]
+        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--overwrite"]
         with open(log[0], "w", encoding="utf-8") as handle:
             subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
 
@@ -88,6 +88,7 @@ rule validate_age_region_mixing_complete:
         dataset=AGE_REGION_MIXING_OUTPUTS["complete_npz"],
         metadata=AGE_REGION_MIXING_OUTPUTS["complete_metadata"],
         validator=AGE_REGION_MIXING_VALIDATOR,
+        file_ops=DATA_FILE_OPS,
         loader=AGE_REGION_MIXING_LOADER,
         loader_init=AGE_REGION_MIXING_LOADER_INIT,
     output:
@@ -95,43 +96,7 @@ rule validate_age_region_mixing_complete:
     log:
         "data_pipeline/logs/validate_age_region_mixing_complete.log"
     shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.dataset}" --output "{output}" --expected-profile complete > "{log}" 2>&1'
-
-
-rule age_region_mixing_smoke:
-    input:
-        complete=AGE_REGION_MIXING_OUTPUTS["complete_npz"],
-        complete_metadata=AGE_REGION_MIXING_OUTPUTS["complete_metadata"],
-        validation=AGE_REGION_MIXING_OUTPUTS["complete_validation"],
-        config=AGE_REGION_MIXING_CONFIG,
-        script=AGE_REGION_MIXING_SCRIPT,
-        loader=AGE_REGION_MIXING_LOADER,
-        loader_init=AGE_REGION_MIXING_LOADER_INIT,
-    output:
-        dataset=AGE_REGION_MIXING_OUTPUTS["smoke_npz"],
-        metadata=AGE_REGION_MIXING_OUTPUTS["smoke_metadata"],
-    log:
-        "data_pipeline/logs/age_region_mixing_smoke.log"
-    run:
-        Path(log[0]).parent.mkdir(parents=True, exist_ok=True)
-        command = [ANALYSIS_PYTHON, input.script, "--config", input.config, "--profile", "smoke", "--overwrite"]
-        with open(log[0], "w", encoding="utf-8") as handle:
-            subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT, text=True)
-
-
-rule validate_age_region_mixing_smoke:
-    input:
-        dataset=AGE_REGION_MIXING_OUTPUTS["smoke_npz"],
-        metadata=AGE_REGION_MIXING_OUTPUTS["smoke_metadata"],
-        validator=AGE_REGION_MIXING_VALIDATOR,
-        loader=AGE_REGION_MIXING_LOADER,
-        loader_init=AGE_REGION_MIXING_LOADER_INIT,
-    output:
-        AGE_REGION_MIXING_OUTPUTS["smoke_validation"]
-    log:
-        "data_pipeline/logs/validate_age_region_mixing_smoke.log"
-    shell:
-        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.dataset}" --output "{output}" --expected-profile smoke > "{log}" 2>&1'
+        '"{ANALYSIS_PYTHON}" "{input.validator}" --input "{input.dataset}" --output "{output}" > "{log}" 2>&1'
 
 
 rule build_infection_fatality_rate:
@@ -139,6 +104,7 @@ rule build_infection_fatality_rate:
         source=IFR_INPUTS["source_xml"],
         config=IFR_CONFIG,
         script=IFR_SCRIPT,
+        file_ops=DATA_FILE_OPS,
     output:
         integer_age_curve=IFR_OUTPUTS["integer_age_curve"],
         wpp_five_year_curve=IFR_OUTPUTS["wpp_five_year_curve"],
@@ -158,6 +124,7 @@ rule validate_infection_fatality_rate:
         wpp_five_year_curve=IFR_OUTPUTS["wpp_five_year_curve"],
         metadata=IFR_OUTPUTS["metadata"],
         validator=IFR_VALIDATOR,
+        file_ops=DATA_FILE_OPS,
     output:
         IFR_OUTPUTS["validation"]
     log:
@@ -177,6 +144,7 @@ rule build_life_expectancy_yll:
         ifr=LIFE_EXPECTANCY_INPUTS["wpp_five_year_ifr"],
         config=LIFE_EXPECTANCY_CONFIG,
         script=LIFE_EXPECTANCY_SCRIPT,
+        file_ops=DATA_FILE_OPS,
     output:
         country_age=LIFE_EXPECTANCY_OUTPUTS["country_age_life_expectancy"],
         wpp_age=LIFE_EXPECTANCY_OUTPUTS["wpp_age_yll_weights"],
@@ -198,6 +166,7 @@ rule validate_life_expectancy_yll:
         model_age=LIFE_EXPECTANCY_OUTPUTS["model_age_yll_weights"],
         metadata=LIFE_EXPECTANCY_OUTPUTS["metadata"],
         validator=LIFE_EXPECTANCY_VALIDATOR,
+        file_ops=DATA_FILE_OPS,
     output:
         LIFE_EXPECTANCY_OUTPUTS["validation"]
     log:

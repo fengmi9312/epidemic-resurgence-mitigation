@@ -1,0 +1,20 @@
+{
+  "study": "screening_transition_examples",
+  "version": "v6_r0_3_initial25",
+  "source_config": "config/experiments/first_opt_screening_dynamics_v6.json",
+  "r0": 3.0,
+  "r0_index": 20,
+  "initial_screening_total": 0.25,
+  "total_index": 25,
+  "vaccination_days": 30.0,
+  "sample_days": 0.5,
+  "max_phase_days": 10000.0,
+  "terminal_window_days": 50.0,
+  "infectious_tolerance": 1e-8,
+  "increment_tolerance": 1e-7,
+  "seed_fraction": 1e-10,
+  "check_seed_fraction": 1e-12,
+  "seed_endpoint_tolerance": 1e-4,
+  "output_root": "outputs/screening_transition_examples/v6_r0_3_initial25",
+  "log_root": "logs/screening_transition_examples/v6_r0_3_initial25"
+}

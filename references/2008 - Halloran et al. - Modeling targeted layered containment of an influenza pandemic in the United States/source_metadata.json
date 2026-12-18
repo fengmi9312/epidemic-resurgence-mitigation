@@ -1,0 +1,25 @@
+{
+  "title": "Modeling targeted layered containment of an influenza pandemic in the United States",
+  "doi": "10.1073/pnas.0706849105",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2290797/",
+  "acquisition_source": "publisher website",
+  "downloaded_at_utc": "2026-08-09T23:19:26.134543+00:00",
+  "files": [
+    {
+      "filename": "2008 - Halloran et al. - Modeling targeted layered containment of an influenza pandemic in the United States.pdf",
+      "source_url": "https://europepmc.org/api/getPdf?pmcid=PMC2290797",
+      "bytes": 505888,
+      "sha256": "8dec7cb3f886ae6e02f0100f3bdae7c20e08c8bf62e1da5db652e73cea1d1d24"
+    }
+  ],
+  "pmcid": "PMC2290797",
+  "unavailable_supplements": {
+    "status": "Publisher/Europe PMC attachment endpoints were unavailable during acquisition",
+    "filenames": [
+      "pnas_0706849105_index.html",
+      "pnas_0706849105_1.pdf",
+      "pnas_0706849105_2.pdf",
+      "pnas_0706849105_3.pdf"
+    ]
+  }
+}

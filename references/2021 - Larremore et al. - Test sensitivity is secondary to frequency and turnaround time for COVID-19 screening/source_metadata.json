@@ -1,0 +1,41 @@
+{
+  "title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+  "doi": "10.1126/sciadv.abd5393",
+  "pmcid": "PMC7775777",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7775777/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:19:09.674736+00:00",
+  "files": [
+    {
+      "filename": "2021 - Larremore et al. - Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7775777.1/PMC7775777.1.pdf",
+      "bytes": 782391,
+      "sha256": "04784921594bd70849a2095c4566f756dc2ac5279623e60463c0704a927a6712"
+    },
+    {
+      "filename": "abd5393_index.html",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7775777.1/abd5393_index.html",
+      "bytes": 1237,
+      "sha256": "079598e047ce1872a1704e78eb07ee2801dd1e768e58d77e21eb6051e99216f2"
+    },
+    {
+      "filename": "abd5393_1.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7775777.1/abd5393_1.pdf",
+      "bytes": 1136635,
+      "sha256": "c34b1e4b0e3f5a6015ec33fde684e09eab3517ba962acace79898ed06422ccc0"
+    },
+    {
+      "filename": "abd5393_SM.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7775777.1/abd5393_SM.pdf",
+      "bytes": 1136635,
+      "sha256": "c34b1e4b0e3f5a6015ec33fde684e09eab3517ba962acace79898ed06422ccc0"
+    },
+    {
+      "filename": "supp_7_1_eabd5393__index.html",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7775777.1/supp_7_1_eabd5393__index.html",
+      "bytes": 1237,
+      "sha256": "079598e047ce1872a1704e78eb07ee2801dd1e768e58d77e21eb6051e99216f2"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "study": "closure_penalty",
+  "version": "contact_v1",
+  "base_config": "config/experiments/second_wave_dynamics.json",
+  "resource_basis": "contact_volume",
+  "objectives": ["cumulative_infections", "deaths"],
+  "loss_caps": [0.01, 0.02, 0.05],
+  "references": {
+    "contact": "logs/closure_penalty/contact_v1/runtime/references/contact",
+    "equal": "logs/closure_penalty/contact_v1/runtime/references/equal"
+  },
+  "sweep": {
+    "seed": 20261204,
+    "coarse_count": 5,
+    "baseline_de_repeats": 2,
+    "baseline_de_maxiter": 110,
+    "baseline_de_popsize": 9,
+    "penalty_starts": 8,
+    "local_maxiter": 160,
+    "baseline_refreeze_limit": 5,
+    "baseline_relative_agreement": 0.000001,
+    "penalty_relative_agreement": 0.00001,
+    "minimum_positive_closure": 1e-10,
+    "refreeze_relative_tolerance": 5e-11
+  },
+  "scan": {
+    "r0": [3, 9],
+    "count_per_dimension": 101
+  }
+}

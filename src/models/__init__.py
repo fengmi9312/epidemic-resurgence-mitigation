@@ -1,7 +1,6 @@
-"""Public model classes for second-wave dynamics simulations."""
+"""The project's parallel age-region closure and screening models."""
 
-from .sir_model import nm_sir
-from .sir_age_region_closure_model import nm_sir_age_region_closure
-from .sir_age_region_screening_model import nm_sir_age_region_screening
+from .age_region_closure import AgeRegionClosureModel, CLOSURE_SETTINGS
+from .age_region_screening import AgeRegionScreeningModel
 
-__all__ = ["nm_sir", "nm_sir_age_region_closure", "nm_sir_age_region_screening"]
+__all__ = ["AgeRegionClosureModel", "AgeRegionScreeningModel", "CLOSURE_SETTINGS"]

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy import sparse
 
-from src.epidemiology import effective_reproduction_number, effective_reproduction_number_and_susceptible_gradient, infection_probability_from_exposures
+from src.epidemiology import effective_reproduction_number, infection_probability_from_exposures
 
 
 def test_infection_probability_matches_legacy_product_formula() -> None:
@@ -47,24 +47,6 @@ def test_infection_probability_rejects_invalid_inputs(exposures, probabilities) 
         infection_probability_from_exposures(exposures, probabilities)
 
 
-def test_reproduction_number_susceptible_gradient_matches_finite_difference() -> None:
-    susceptible = np.array([0.7, 0.5])
-    transmission = np.array([[1.2, 0.4], [0.3, 0.9]])
-    effective = np.array([0.8, 1.1])
-    value, gradient = effective_reproduction_number_and_susceptible_gradient(susceptible, transmission, effective)
-    finite_difference = np.zeros_like(susceptible)
-    step = 1e-6
-    for index in range(susceptible.size):
-        plus = susceptible.copy()
-        minus = susceptible.copy()
-        plus[index] += step
-        minus[index] -= step
-        finite_difference[index] = (effective_reproduction_number(plus, transmission, effective) - effective_reproduction_number(minus, transmission, effective)) / (2.0 * step)
-
-    assert np.isclose(value, effective_reproduction_number(susceptible, transmission, effective))
-    np.testing.assert_allclose(gradient, finite_difference, rtol=1e-5, atol=1e-7)
-
-
-def test_reproduction_number_gradient_rejects_repeated_dominant_eigenvalue() -> None:
-    with pytest.raises(RuntimeError, match="not simple"):
-        effective_reproduction_number_and_susceptible_gradient(np.ones(2), np.eye(2), np.ones(2))
+def test_effective_reproduction_number_matches_one_group_product() -> None:
+    value = effective_reproduction_number([0.5], [[4.0]], [0.75])
+    assert value == pytest.approx(1.5)

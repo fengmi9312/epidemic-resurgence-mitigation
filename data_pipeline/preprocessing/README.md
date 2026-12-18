@@ -13,11 +13,11 @@ After acquiring the raw inputs, build and validate all three chains with:
 .\.snakemake-env\Scripts\snakemake.exe --workflow-profile workflow/profiles/local preprocessing
 ```
 
-The age-region chain writes complete and smoke NPZ catalogues below
+The age-region chain writes one schema-3.0 complete NPZ catalogue below
 `data_assets/processed/age_region_mixing_inputs/`. It selects the WPP 2019
-estimate for 2015, aligns country names, aggregates Prem's 16 source groups to
-the active eight groups, preserves setting-specific directed contact flow, and
-provides both published-derived and population-reciprocal variants.
+estimate for 2015, aligns all 150 matched regions, aggregates Prem's 16 source
+groups to the active eight groups, preserves setting-specific directed contact
+flow, and provides both published-derived and population-reciprocal variants.
 
 The IFR chain parses the pinned Levin source XML rather than relying on
 hand-entered notebook constants. It writes an integer-age curve for ages 5-95

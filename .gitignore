@@ -25,8 +25,14 @@ __pycache__/
 .pytest_cache/
 *.pyc
 *.pyo
+/tests/.pytest-tmp-*/
+/tests/.pytest-cache-*/
 
 # Data files
+/AnalysisData/
+/AnalysisDataTmp/
+/ExperimentalData/
+/ExperimentalDataTmp/
 RefinementData/
 manuscript/
 WorkProgress/
@@ -39,19 +45,43 @@ raw_data/
 processed_data/
 results/
 figures_tmp/
+/figures/tmp/
 data_pipeline/logs/*
 !data_pipeline/logs/.gitkeep
 tests/logs/*
 !tests/logs/.gitkeep
-notebooks/logs/*
-!notebooks/logs/.gitkeep
-notebooks/outputs/*
-!notebooks/outputs/.gitkeep
-notebooks/.merge_work/
-experiments/logs/*
-!experiments/logs/.gitkeep
-experiments/outputs/*
-!experiments/outputs/.gitkeep
+logs/*
+!logs/.gitkeep
+outputs/*
+!outputs/.gitkeep
+exploration_pipeline/logs/*
+!exploration_pipeline/logs/.gitkeep
+exploration_pipeline/outputs/*
+!exploration_pipeline/outputs/.gitkeep
+exploration_pipeline/.merge_work/
+analysis_pipeline/logs/*
+!analysis_pipeline/logs/.gitkeep
+analysis_pipeline/outputs/*
+!analysis_pipeline/outputs/.gitkeep
+
+# Local previews, figure production files, and progress reports
+/.tmp/
+/tmp/
+/tmp_framework_label_before.png
+/figures/*.ai
+/figures/*.png
+/figures/*.svg
+/figures/*.pdf
+/figures/progress_report_*/
+/reports/*
+!/reports/.gitkeep
+/docs/CodexStorageMigration.md
+
+# Keep each paper's summary and provenance, with downloads stored locally
+/references/**
+!/references/**/
+!/references/**/*.md
+!/references/**/*.json
 
 # large scientific files
 *.csv

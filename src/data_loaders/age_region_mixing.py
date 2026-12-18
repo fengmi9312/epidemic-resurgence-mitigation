@@ -12,9 +12,7 @@ from numpy.typing import NDArray
 
 
 EXPECTED_SETTING_NAMES = ("home", "school", "work", "other")
-LEGACY_AGE_LABELS = tuple([f"{start}-{start + 4}" for start in range(0, 75, 5)] + ["75+"])
 EXPECTED_AGE_LABELS = tuple([f"{start}-{start + 9}" for start in range(0, 70, 10)] + ["70+"])
-AGE_LABELS_BY_SCHEMA_VERSION = {"2.0": LEGACY_AGE_LABELS, "3.0": EXPECTED_AGE_LABELS}
 EXPECTED_CONTACT_VARIANTS = ("published", "reciprocal")
 DEFAULT_CONTACT_VARIANT = "reciprocal"
 RECIPROCITY_NORMALIZED_TOLERANCE = 1e-12
@@ -173,11 +171,10 @@ def _validate_dataset_arrays(arrays: dict[str, np.ndarray], metadata: dict[str, 
     if any(len(code) != 3 or not code.isdigit() for code in region_codes):
         raise ValueError("region_codes must be three-digit M49 strings")
     schema_version = str(metadata.get("schema_version", ""))
-    expected_age_labels = AGE_LABELS_BY_SCHEMA_VERSION.get(schema_version)
-    if expected_age_labels is None:
-        raise ValueError(f"age-region metadata schema_version must be one of {tuple(AGE_LABELS_BY_SCHEMA_VERSION)}")
-    if age_labels != expected_age_labels:
-        raise ValueError(f"age_labels must equal {expected_age_labels} for schema_version {schema_version!r}")
+    if schema_version != "3.0":
+        raise ValueError("age-region metadata schema_version must equal '3.0'")
+    if age_labels != EXPECTED_AGE_LABELS:
+        raise ValueError(f"age_labels must equal {EXPECTED_AGE_LABELS}")
     if setting_names != EXPECTED_SETTING_NAMES:
         raise ValueError(f"setting_names must equal {EXPECTED_SETTING_NAMES}")
     if population_counts.shape != (n_regions, n_ages):
@@ -281,7 +278,7 @@ def _resolve_region_index(dataset: AgeRegionMixingDataset, region: str | int) ->
 
 
 def load_age_region_mixing_dataset(path: str | Path) -> AgeRegionMixingDataset:
-    """Load and validate a complete or smoke age-region NPZ catalogue."""
+    """Load and validate a schema-3.0 age-region NPZ catalogue."""
     source_path = Path(path).resolve()
     if not source_path.is_file():
         raise FileNotFoundError(f"Age-region mixing NPZ not found: {source_path}")

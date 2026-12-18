@@ -1,101 +1,99 @@
-"""Pre-vaccination objective and constraint specifications without solvers."""
+"""Pre-vaccination objectives and constraints for the shared optimizers."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from ..epidemiology.transmission import effective_reproduction_number, effective_reproduction_number_and_susceptible_gradient
-from ..optimizers.specification import OptimizationConstraint, OptimizationProblem
-from .calculations import prevaccination_coverage_upper_bounds, susceptible_after_prevaccination, total_prevaccination
+from ..epidemiology.transmission import effective_reproduction_number
+from ..optimizers import OptimizationConstraint, OptimizationProblem
+from .calculations import _group_vector, _susceptible_vector, prevaccination_coverage_upper_bounds, reproduction_number_after_prevaccination, total_prevaccination
 
 
-def _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations, *, require_gradient: bool):
-    susceptible_array = np.asarray(susceptible, dtype=float).reshape(-1)
+def _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations):
+    susceptible_array = _susceptible_vector(susceptible)
     n_groups = susceptible_array.size
-    efficacy_array = np.asarray(efficacy, dtype=float)
-    if efficacy_array.ndim == 0:
-        efficacy_array = np.full(n_groups, float(efficacy_array), dtype=float)
-    effective_array = np.asarray(effective_infectiousness, dtype=float)
-    if effective_array.ndim == 0:
-        effective_array = np.full(n_groups, float(effective_array), dtype=float)
-    populations_array = np.asarray(populations, dtype=float)
-    if populations_array.ndim == 0:
-        populations_array = np.full(n_groups, float(populations_array), dtype=float)
+    upper_bounds = prevaccination_coverage_upper_bounds(susceptible_array, efficacy)
+    efficacy_array = _group_vector(efficacy, n_groups, name="efficacy")
+    effective_array = _group_vector(effective_infectiousness, n_groups, name="effective_infectiousness")
+    populations_array = _group_vector(populations, n_groups, name="populations")
+    if np.any(populations_array < 0.0) or not np.isclose(float(populations_array.sum()), 1.0, rtol=0.0, atol=1e-10):
+        raise ValueError("populations must be non-negative population weights that sum to one")
     matrix = np.asarray(transmission_matrix, dtype=float)
-    if efficacy_array.shape != (n_groups,) or effective_array.shape != (n_groups,) or populations_array.shape != (n_groups,):
-        raise ValueError("efficacy, effective_infectiousness, and populations must match susceptible")
     if matrix.shape != (n_groups, n_groups):
         raise ValueError("transmission_matrix must have shape (n_groups, n_groups)")
-    if not np.all(np.isfinite(populations_array)) or np.any(populations_array < 0.0) or populations_array.sum() <= 0.0:
-        raise ValueError("populations must be finite, non-negative, and have positive total")
-    upper_bounds = prevaccination_coverage_upper_bounds(susceptible_array, efficacy_array)
-    if require_gradient:
-        effective_reproduction_number_and_susceptible_gradient(susceptible_array, matrix, effective_array)
-    else:
-        effective_reproduction_number(susceptible_array, matrix, effective_array)
-    return efficacy_array.copy(), susceptible_array.copy(), matrix.copy(), effective_array.copy(), populations_array.copy(), upper_bounds
+    effective_reproduction_number(susceptible_array, matrix, effective_array)
+    return efficacy_array, susceptible_array, matrix.copy(), effective_array, populations_array, upper_bounds
 
 
-def _cached_rt_and_coverage_gradient(susceptible, efficacy, transmission_matrix, effective_infectiousness, *, use_gradient: bool):
-    cached_coverage = None
-    cached_value = None
-    cached_gradient = None
-
-    def evaluate(coverage):
-        nonlocal cached_coverage, cached_value, cached_gradient
-        coverage_array = np.asarray(coverage, dtype=float).reshape(-1)
-        if cached_coverage is not None and np.array_equal(coverage_array, cached_coverage):
-            return cached_value, cached_gradient
-        reduced_susceptible = susceptible_after_prevaccination(susceptible, coverage_array, efficacy)
-        if use_gradient:
-            rt_value, susceptible_gradient = effective_reproduction_number_and_susceptible_gradient(reduced_susceptible, transmission_matrix, effective_infectiousness)
-            coverage_gradient = -efficacy * susceptible_gradient
-        else:
-            rt_value = effective_reproduction_number(reduced_susceptible, transmission_matrix, effective_infectiousness)
-            coverage_gradient = None
-        cached_coverage = coverage_array.copy()
-        cached_value = rt_value
-        cached_gradient = coverage_gradient
-        return cached_value, cached_gradient
-
-    return evaluate
+def _validated_initial(initial, default, upper_bounds) -> NDArray[np.float64]:
+    values = np.asarray(default if initial is None else initial, dtype=float)
+    if values.ndim == 0:
+        values = values.reshape(1)
+    if values.shape != upper_bounds.shape or np.any(~np.isfinite(values)):
+        raise ValueError(f"initial must be a finite vector of length {upper_bounds.size}")
+    if np.any(values < 0.0) or np.any(values > upper_bounds + 1e-12):
+        raise ValueError("initial must lie within the feasible coverage bounds")
+    return np.minimum(values, upper_bounds).copy()
 
 
-def build_fixed_supply_prevaccination_problem(vaccine_supply: float, efficacy, *, susceptible, transmission_matrix, effective_infectiousness, populations, initial=None, use_gradient: bool = True) -> OptimizationProblem:
-    """Describe allocation of a fixed supply to minimize Rt."""
-    if isinstance(vaccine_supply, (bool, np.bool_, str, bytes)):
+def _bounds(upper_bounds) -> tuple[tuple[float, float], ...]:
+    return tuple((0.0, float(upper)) for upper in upper_bounds)
+
+
+def build_fixed_supply_prevaccination_problem(vaccine_supply: float, efficacy, *, susceptible, transmission_matrix, effective_infectiousness, populations, initial=None) -> OptimizationProblem:
+    """Minimize the post-vaccination reproduction number at fixed supply."""
+    if isinstance(vaccine_supply, (bool, np.bool_, str, bytes)) or np.ndim(vaccine_supply) != 0:
         raise ValueError("vaccine_supply must be a finite non-negative number")
-    vaccine_supply = float(vaccine_supply)
-    if not np.isfinite(vaccine_supply) or vaccine_supply < 0.0:
+    supply = float(vaccine_supply)
+    if not np.isfinite(supply) or supply < 0.0:
         raise ValueError("vaccine_supply must be a finite non-negative number")
-    use_gradient = bool(use_gradient)
-    efficacy_array, susceptible_array, matrix, effective_array, populations_array, upper_bounds = _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations, require_gradient=use_gradient)
-    maximum_supply = float(upper_bounds @ populations_array)
-    if vaccine_supply > maximum_supply + 1e-12:
+    efficacy_array, susceptible_array, matrix, effective_array, populations_array, upper_bounds = _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations)
+    maximum_supply = total_prevaccination(upper_bounds, populations_array)
+    if supply > maximum_supply + 1e-12:
         raise ValueError("vaccine_supply exceeds feasible susceptible coverage")
-    if initial is None:
-        initial_array = np.zeros_like(upper_bounds) if maximum_supply == 0.0 else upper_bounds * (vaccine_supply / maximum_supply)
-    else:
-        initial_array = np.asarray(initial, dtype=float)
-    evaluate_rt = _cached_rt_and_coverage_gradient(susceptible_array, efficacy_array, matrix, effective_array, use_gradient=use_gradient)
-    supply_constraint = OptimizationConstraint(kind="eq", function=lambda coverage: total_prevaccination(coverage, populations_array) - vaccine_supply, gradient=lambda _coverage: populations_array.copy())
-    objective_gradient = (lambda coverage: evaluate_rt(coverage)[1]) if use_gradient else None
-    return OptimizationProblem(initial=initial_array, objective=lambda coverage: evaluate_rt(coverage)[0], gradient=objective_gradient, bounds=list(zip(np.zeros_like(upper_bounds), upper_bounds, strict=True)), constraints=(supply_constraint,))
+    default = np.zeros_like(upper_bounds) if maximum_supply == 0.0 else upper_bounds * (supply / maximum_supply)
+    initial_array = _validated_initial(initial, default, upper_bounds)
+    if not np.isclose(total_prevaccination(initial_array, populations_array), supply, rtol=0.0, atol=1e-9):
+        raise ValueError("initial must use exactly the configured vaccine_supply")
+
+    def objective(coverage):
+        return reproduction_number_after_prevaccination(coverage, efficacy_array, susceptible=susceptible_array, transmission_matrix=matrix, effective_infectiousness=effective_array)
+
+    supply_constraint = OptimizationConstraint(
+        kind="eq",
+        function=lambda coverage: total_prevaccination(coverage, populations_array) - supply,
+        gradient=lambda _coverage: populations_array.copy(),
+    )
+    return OptimizationProblem(initial=initial_array, objective=objective, bounds=_bounds(upper_bounds), constraints=(supply_constraint,))
 
 
-def build_rt_target_prevaccination_problem(efficacy, *, susceptible, transmission_matrix, effective_infectiousness, populations, rt_target: float = 1.0, initial=None, use_gradient: bool = True) -> OptimizationProblem:
-    """Describe minimum total coverage subject to an Rt upper target."""
-    if isinstance(rt_target, (bool, np.bool_, str, bytes)):
+def build_rt_target_prevaccination_problem(efficacy, *, susceptible, transmission_matrix, effective_infectiousness, populations, rt_target: float = 1.0, initial=None) -> OptimizationProblem:
+    """Minimize total coverage subject to a post-vaccination Rt upper bound."""
+    if isinstance(rt_target, (bool, np.bool_, str, bytes)) or np.ndim(rt_target) != 0:
         raise ValueError("rt_target must be a finite positive number")
-    rt_target = float(rt_target)
-    if not np.isfinite(rt_target) or rt_target <= 0.0:
+    target = float(rt_target)
+    if not np.isfinite(target) or target <= 0.0:
         raise ValueError("rt_target must be a finite positive number")
-    use_gradient = bool(use_gradient)
-    efficacy_array, susceptible_array, matrix, effective_array, populations_array, upper_bounds = _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations, require_gradient=use_gradient)
-    initial_array = np.zeros_like(upper_bounds) if initial is None else np.asarray(initial, dtype=float)
-    evaluate_rt = _cached_rt_and_coverage_gradient(susceptible_array, efficacy_array, matrix, effective_array, use_gradient=use_gradient)
-    rt_constraint = OptimizationConstraint(kind="ineq", function=lambda coverage: rt_target - evaluate_rt(coverage)[0], gradient=(lambda coverage: -evaluate_rt(coverage)[1]) if use_gradient else None)
-    return OptimizationProblem(initial=initial_array, objective=lambda coverage: total_prevaccination(coverage, populations_array), gradient=lambda _coverage: populations_array.copy(), bounds=list(zip(np.zeros_like(upper_bounds), upper_bounds, strict=True)), constraints=(rt_constraint,))
+    efficacy_array, susceptible_array, matrix, effective_array, populations_array, upper_bounds = _problem_inputs(efficacy, susceptible, transmission_matrix, effective_infectiousness, populations)
+    no_vaccine_rt = effective_reproduction_number(susceptible_array, matrix, effective_array)
+    full_vaccine_rt = reproduction_number_after_prevaccination(upper_bounds, efficacy_array, susceptible=susceptible_array, transmission_matrix=matrix, effective_infectiousness=effective_array)
+    if full_vaccine_rt > target + 1e-12:
+        raise ValueError("rt_target cannot be reached within the feasible coverage bounds")
+    default = np.zeros_like(upper_bounds) if no_vaccine_rt <= target else upper_bounds
+    initial_array = _validated_initial(initial, default, upper_bounds)
+
+    def objective(coverage):
+        return total_prevaccination(coverage, populations_array)
+
+    def target_residual(coverage):
+        rt = reproduction_number_after_prevaccination(coverage, efficacy_array, susceptible=susceptible_array, transmission_matrix=matrix, effective_infectiousness=effective_array)
+        return target - rt
+
+    rt_constraint = OptimizationConstraint(
+        kind="ineq",
+        function=target_residual,
+    )
+    return OptimizationProblem(initial=initial_array, objective=objective, bounds=_bounds(upper_bounds), constraints=(rt_constraint,))
 
 
 __all__ = ["build_fixed_supply_prevaccination_problem", "build_rt_target_prevaccination_problem"]

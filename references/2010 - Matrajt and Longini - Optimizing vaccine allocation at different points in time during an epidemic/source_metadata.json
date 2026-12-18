@@ -1,0 +1,101 @@
+{
+  "title": "Optimizing vaccine allocation at different points in time during an epidemic",
+  "doi": "10.1371/journal.pone.0013767",
+  "pmcid": "PMC2978681",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2978681/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:18:31.905391+00:00",
+  "files": [
+    {
+      "filename": "2010 - Matrajt and Longini - Optimizing vaccine allocation at different points in time during an epidemic.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/PMC2978681.1.pdf",
+      "bytes": 761073,
+      "sha256": "6181a1b4ec6eed1b25f5944e4813bb7931b68d1cb57e3190d5423390e87199f5"
+    },
+    {
+      "filename": "pone.0013767.s001.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s001.pdf",
+      "bytes": 17804,
+      "sha256": "adfff1cf47f922a89fac295da1c08d3369e9ea7238153adc74691e805f3a4282"
+    },
+    {
+      "filename": "pone.0013767.s002.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s002.pdf",
+      "bytes": 53355,
+      "sha256": "3a371145794630027a42f5c8f26a79750722284501daec555a714c59273f3e2b"
+    },
+    {
+      "filename": "pone.0013767.s003.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s003.pdf",
+      "bytes": 64598,
+      "sha256": "4a724fad88a7742fbae6cbdcba4d658311dda3691779eb907aa2dba62c705030"
+    },
+    {
+      "filename": "pone.0013767.s004.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s004.pdf",
+      "bytes": 64672,
+      "sha256": "15cc1bf83a74358f5fcf54c5d35a86977ccd57cfae8f70c5c270b1c0b2f4be5e"
+    },
+    {
+      "filename": "pone.0013767.s005.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s005.pdf",
+      "bytes": 29378,
+      "sha256": "cd5f358927b9ccbab03b4ed69b547c8c9336bd93de571757d89bb68ac5646dc9"
+    },
+    {
+      "filename": "pone.0013767.s006.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s006.pdf",
+      "bytes": 57775,
+      "sha256": "9c49e7cff057087319748aef2f1eed1175bf06941cdd752139db43bb11078bb0"
+    },
+    {
+      "filename": "pone.0013767.s007.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s007.pdf",
+      "bytes": 30833,
+      "sha256": "4c501de03fea8aab63f8d005aaf772587ccb5fdbf3024d05b241e45eeab1cc67"
+    },
+    {
+      "filename": "pone.0013767.s008.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s008.pdf",
+      "bytes": 85952,
+      "sha256": "d3ef77b58e4d98d5ee1a06d56859fe59a483d982ea84816f203b680379d7ff9a"
+    },
+    {
+      "filename": "pone.0013767.s009.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s009.pdf",
+      "bytes": 77257,
+      "sha256": "228e2809c0102ff73de3c0c445851688afac8487a34410dbd63ea6928d215a2f"
+    },
+    {
+      "filename": "pone.0013767.s010.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s010.pdf",
+      "bytes": 71089,
+      "sha256": "12eb4caa35707ca1d391e92b8e9fdfe7d6747ada6ecb1801850dcde3ded1930d"
+    },
+    {
+      "filename": "pone.0013767.s011.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s011.pdf",
+      "bytes": 70827,
+      "sha256": "a322ec5ebbf591ed9a26a4d236b0d0ef7075d6d8763ae0f14b7bf06b0f19ed96"
+    },
+    {
+      "filename": "pone.0013767.s012.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s012.pdf",
+      "bytes": 71091,
+      "sha256": "6fe3ddc7b0c3998082e65f2060dd98d493db364a75d8eba876b783b8741a0c74"
+    },
+    {
+      "filename": "pone.0013767.s013.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s013.pdf",
+      "bytes": 70875,
+      "sha256": "08b0c68212950ef173e7e7cfe1cce4ba6b2535fd1b5df5870ce1e399c9d31ef4"
+    },
+    {
+      "filename": "pone.0013767.s014.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC2978681.1/pone.0013767.s014.pdf",
+      "bytes": 108574,
+      "sha256": "55e54651df171b82a6dc30774a47d3a2cf7de84cb019e66ee0328b9f872e33a7"
+    }
+  ]
+}

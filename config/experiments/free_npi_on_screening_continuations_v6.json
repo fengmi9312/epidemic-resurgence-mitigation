@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "version": "v6",
+  "source_config": "config/experiments/free_screening_dynamics_v6.json",
+  "continuation_config": "config/experiments/first_opt_screening_dynamics_v6.json",
+  "source_root": "outputs/free_screening_dynamics/v6",
+  "output_root": "outputs/free_npi_on_screening_continuations/v6",
+  "log_root": "logs/free_npi_on_screening_continuations/v6"
+}

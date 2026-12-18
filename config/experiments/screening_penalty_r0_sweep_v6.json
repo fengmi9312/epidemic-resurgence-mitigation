@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "study": {
+    "name": "screening_penalty_r0_sweep",
+    "version": "v6",
+    "description": "Terminal-state-only screening-penalty comparison over R0=1.0..11.0, with screening withdrawn before the second final state.",
+    "base_config": "config/experiments/free_screening_dynamics_v6.json",
+    "objectives": ["cumulative_infections", "deaths", "yll"],
+    "penalties": ["total", "fairness", "age", "first_final"],
+    "age_priority_weights": [0.0, 0.3333333333333333, 0.6666666666666666, 1.0],
+    "r0": {"start": 1.0, "step": 0.1, "count": 101},
+    "final_state_contract": "Analytical cumulative screened first final and cumulative unscreened second final; no time-evolution trajectories are computed."
+  },
+  "loss_caps": [0.001, 0.005, 0.01, 0.02, 0.05],
+  "search": {
+    "seed": 20260915,
+    "baseline_repeats": 5,
+    "de_maxiter": 240,
+    "de_popsize": 12,
+    "penalty_starts": 20,
+    "local_maxiter": 300,
+    "shared_local_maxiter": 60,
+    "shared_refinement_rounds": 1
+  },
+  "runtime": {
+    "default_workers": 3,
+    "thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    }
+  },
+  "artifacts": {
+    "output_root": "outputs/screening_penalty_r0_sweep/v6",
+    "log_root": "logs/screening_penalty_r0_sweep/v6",
+    "cell_filename": "cell.json",
+    "summary_filename": "summary.csv.gz",
+    "penalty_comparison_filename": "penalty_comparison.csv.gz",
+    "age_distribution_filename": "age_distributions.csv.gz",
+    "final_states_filename": "final_states.npz",
+    "metadata_filename": "run_metadata.json",
+    "validation_filename": "validation.json"
+  }
+}

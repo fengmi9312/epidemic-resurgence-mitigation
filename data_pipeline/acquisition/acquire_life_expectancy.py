@@ -17,7 +17,8 @@ from zipfile import is_zipfile
 from openpyxl import load_workbook
 import requests
 
-from data_pipeline.acquisition.acquire_age_region_inputs import SourceCandidate, download_verified, sha256_file
+from data_pipeline.acquisition.acquire_age_region_inputs import SourceCandidate, download_verified
+from data_pipeline.file_ops import sha256_file
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

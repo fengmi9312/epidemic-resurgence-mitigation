@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "study": "sequential_vaccination_transition",
+  "version": "v2_restart_repair0_12_r1",
+  "repair_rounds": 2,
+  "base_config": "config/experiments/sequential_vaccination_transition_v2_restart.json",
+  "base_manifest_sha256": "f820c9718e4f1eb8fc81e80f8b3edebc0f8b961322a8a07aff36121b8b708848",
+  "search": {
+    "de_repeats": 2,
+    "de_population": 48,
+    "de_maxiter": 128,
+    "local_maxiter": 800,
+    "local_eps": 1e-07,
+    "local_ftol": 1e-12,
+    "de_tol": 1e-08,
+    "de_atol": 1e-10,
+    "acceptance_scaled_tolerance": 1e-06,
+    "distinct_start_tolerance": 1e-06
+  },
+  "output_root": "outputs/sequential_vaccination_transition/v2_restart_repair0_12_r1",
+  "log_root": "logs/sequential_vaccination_transition/v2_restart_repair0_12_r1",
+  "scheduler": {
+    "partition": "v6_384",
+    "resources": {
+      "preflight": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      },
+      "compute": {
+        "cpus": 32,
+        "memory_gib": 120,
+        "hours": 120
+      },
+      "validate-cells": {
+        "cpus": 8,
+        "memory_gib": 32,
+        "hours": 12
+      },
+      "aggregate": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      },
+      "validate-aggregate": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      }
+    }
+  },
+  "chunk_indices": [
+    0,
+    12
+  ],
+  "base_failure_records": {
+    "0": {
+      "path": "outputs/sequential_vaccination_transition/v2_restart/chunks/chunk_00/failed.json",
+      "bytes": 744,
+      "sha256": "3516a8e6ed60fd052ca349d7e821a5c153e4819a55760828bed820bcdf177953"
+    },
+    "12": {
+      "path": "outputs/sequential_vaccination_transition/v2_restart/chunks/chunk_12/failed.json",
+      "bytes": 744,
+      "sha256": "99237540b5298213a12c6743f1c17c15f37909e93519aff85888527eac3b7625"
+    }
+  }
+}

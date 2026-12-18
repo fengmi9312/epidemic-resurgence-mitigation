@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -17,11 +16,11 @@ import yaml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-READ_ONLY_REPO_DIRS = tuple(REPO_ROOT / name for name in ("AnalysisData", "AnalysisDataTmp", "ExperimentalData", "ExperimentalDataTmp", "Figure"))
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.data_loaders import EXPECTED_SETTING_NAMES, load_age_region_mixing_dataset
+from data_pipeline.file_ops import repository_display_path, require_writable_repo_output, sha256_file
+from src.data_loaders import EXPECTED_SETTING_NAMES
 
 
 PREM_AGE_LABELS = tuple([f"{start}-{start + 4}" for start in range(0, 75, 5)] + ["75+"])
@@ -67,7 +66,6 @@ class PopulationRegion:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, help="Age-region preprocessing YAML configuration.")
-    parser.add_argument("--profile", choices=("complete", "smoke", "all"), default="all")
     parser.add_argument("--overwrite", action="store_true")
     return parser.parse_args()
 
@@ -77,40 +75,11 @@ def resolve_path(value: str | Path) -> Path:
     return path.resolve() if path.is_absolute() else (REPO_ROOT / path).resolve()
 
 
-def require_writable_repo_output(value: str | Path) -> Path:
-    """Resolve an output path and enforce this repository's write boundary."""
-    path = resolve_path(value)
-    try:
-        path.relative_to(REPO_ROOT)
-    except ValueError as error:
-        raise ValueError(f"age-region outputs must stay inside the repository: {path}") from error
-    if any(path == root or root in path.parents for root in READ_ONLY_REPO_DIRS):
-        raise ValueError(f"age-region outputs cannot be written under a read-only project directory: {path}")
-    return path
-
-
-def repository_display_path(path: Path) -> str:
-    """Return a portable repository-relative path when possible."""
-    try:
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        return str(path.resolve())
-
-
-def sha256_file(path: Path) -> str:
-    """Return a streaming SHA-256 digest for one provenance input."""
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def load_config(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         document = yaml.safe_load(handle)
     config = document.get("age_region_preprocessing", document)
-    for section in ("dataset", "inputs", "processing", "profiles", "outputs"):
+    for section in ("dataset", "inputs", "processing", "outputs"):
         if section not in config:
             raise ValueError(f"Missing age-region preprocessing config section: {section}")
     if str(config["dataset"].get("schema_version")) != "3.0" or str(config["dataset"].get("version")) != "v3":
@@ -129,11 +98,10 @@ def load_config(path: Path) -> dict[str, Any]:
         value = float(config["processing"].get(name, -1.0))
         if not np.isfinite(value) or value < 0.0:
             raise ValueError(f"{name} must be finite and non-negative")
-    for profile in ("complete", "smoke"):
-        npz = require_writable_repo_output(config["outputs"][f"{profile}_npz"])
-        metadata = require_writable_repo_output(config["outputs"][f"{profile}_metadata"])
-        if metadata != npz.with_suffix(".metadata.json"):
-            raise ValueError(f"{profile}_metadata must equal the NPZ path with suffix .metadata.json")
+    npz = require_writable_repo_output(config["outputs"]["complete_npz"])
+    metadata = require_writable_repo_output(config["outputs"]["complete_metadata"])
+    if metadata != npz.with_suffix(".metadata.json"):
+        raise ValueError("complete_metadata must equal complete_npz with suffix .metadata.json")
     for name, value in config["outputs"].items():
         require_writable_repo_output(value)
     return config
@@ -647,52 +615,6 @@ def build_complete(config: dict[str, Any]) -> tuple[dict[str, np.ndarray], dict[
     return arrays, metadata
 
 
-def derive_smoke(complete_path: Path, regions: list[str]) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
-    """Select an explicit ordered smoke subset from the validated complete NPZ."""
-    complete = load_age_region_mixing_dataset(complete_path)
-    selected = [complete.select(region) for region in regions]
-    codes = [item.region_code for item in selected]
-    if len(set(codes)) != len(codes):
-        raise ValueError("smoke region selectors must resolve to distinct regions")
-    index_by_code = {str(code): index for index, code in enumerate(complete.region_codes)}
-    selected_indices = [index_by_code[code] for code in codes]
-    population_counts = np.stack([item.population_counts for item in selected], axis=0)
-    arrays = {
-        "region_codes": np.asarray(codes, dtype=str),
-        "region_names": np.asarray([item.region_name for item in selected], dtype=str),
-        "source_region_names": np.asarray([item.source_region_name for item in selected], dtype=str),
-        "age_labels": np.asarray(complete.age_labels, dtype=str),
-        "setting_names": np.asarray(complete.setting_names, dtype=str),
-        "population_counts": population_counts,
-        "populations": population_counts / population_counts.sum(axis=1, keepdims=True),
-        "contact_rates_published_by_setting": np.asarray(complete.contact_rates_published_by_setting[selected_indices], dtype=float).copy(),
-        "contact_rates_reciprocal_by_setting": np.asarray(complete.contact_rates_reciprocal_by_setting[selected_indices], dtype=float).copy(),
-    }
-    metadata = dict(complete.metadata)
-    metadata.update(
-        {
-            "profile": "smoke",
-            "created_at_utc": _created_at_utc(),
-            "region_count": len(selected),
-            "selected_regions": [
-                {"region_code": item.region_code, "region_name": item.region_name, "source_region_name": item.source_region_name}
-                for item in selected
-            ],
-            "source_complete_npz": repository_display_path(complete.source_path),
-            "contact_reciprocity_diagnostics": {
-                "published": summarize_contact_reciprocity(arrays["contact_rates_published_by_setting"], population_counts),
-                "reciprocal": summarize_contact_reciprocity(arrays["contact_rates_reciprocal_by_setting"], population_counts),
-            },
-            "contact_variant_change_diagnostics": summarize_contact_variant_change(
-                arrays["contact_rates_published_by_setting"],
-                arrays["contact_rates_reciprocal_by_setting"],
-                population_counts,
-            ),
-        }
-    )
-    return arrays, metadata
-
-
 def write_age_region_mixing_dataset(npz_path: Path, metadata_path: Path, arrays: dict[str, np.ndarray], metadata: dict[str, Any], *, overwrite: bool) -> None:
     """Write a compressed, pickle-free NPZ and its auditable metadata JSON."""
     npz_path = require_writable_repo_output(npz_path)
@@ -710,21 +632,11 @@ def main() -> int:
     args = parse_args()
     config = load_config(resolve_path(args.config))
     outputs = {key: require_writable_repo_output(value) for key, value in config["outputs"].items()}
-    if args.profile in {"complete", "all"}:
-        arrays, metadata = build_complete(config)
-        write_age_region_mixing_dataset(
-            outputs["complete_npz"], outputs["complete_metadata"], arrays, metadata,
-            overwrite=args.overwrite,
-        )
-    if args.profile in {"smoke", "all"}:
-        arrays, metadata = derive_smoke(
-            outputs["complete_npz"],
-            regions=[str(value) for value in config["profiles"]["smoke"]["regions"]],
-        )
-        write_age_region_mixing_dataset(
-            outputs["smoke_npz"], outputs["smoke_metadata"], arrays, metadata,
-            overwrite=args.overwrite,
-        )
+    arrays, metadata = build_complete(config)
+    write_age_region_mixing_dataset(
+        outputs["complete_npz"], outputs["complete_metadata"], arrays, metadata,
+        overwrite=args.overwrite,
+    )
     return 0
 
 

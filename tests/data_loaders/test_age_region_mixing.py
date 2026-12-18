@@ -9,11 +9,11 @@ import pytest
 
 from data_pipeline.preprocessing.build_age_region_mixing_inputs import REPO_ROOT, require_writable_repo_output, write_age_region_mixing_dataset
 from src.data_loaders import DEFAULT_CONTACT_VARIANT, EXPECTED_CONTACT_VARIANTS, EXPECTED_SETTING_NAMES, load_age_region_mixing_dataset, load_age_region_mixing_inputs
-from src.data_loaders.age_region_mixing import EXPECTED_AGE_LABELS, LEGACY_AGE_LABELS
+from src.data_loaders.age_region_mixing import EXPECTED_AGE_LABELS
 
 
-def _valid_arrays(age_labels: tuple[str, ...] = EXPECTED_AGE_LABELS) -> dict[str, np.ndarray]:
-    n_ages = len(age_labels)
+def _valid_arrays() -> dict[str, np.ndarray]:
+    n_ages = len(EXPECTED_AGE_LABELS)
     population_counts = np.stack(
         [10.0 + np.arange(n_ages, dtype=float), 20.0 + np.arange(n_ages, dtype=float)],
         axis=0,
@@ -26,7 +26,7 @@ def _valid_arrays(age_labels: tuple[str, ...] = EXPECTED_AGE_LABELS) -> dict[str
         "region_codes": np.asarray(["156", "508"]),
         "region_names": np.asarray(["China", "Mozambique"]),
         "source_region_names": np.asarray(["China", "Mozambique"]),
-        "age_labels": np.asarray(age_labels),
+        "age_labels": np.asarray(EXPECTED_AGE_LABELS),
         "setting_names": np.asarray(EXPECTED_SETTING_NAMES),
         "population_counts": population_counts,
         "populations": population_counts / population_counts.sum(axis=1, keepdims=True),
@@ -35,14 +35,14 @@ def _valid_arrays(age_labels: tuple[str, ...] = EXPECTED_AGE_LABELS) -> dict[str
     }
 
 
-def _valid_metadata(age_labels: tuple[str, ...] = EXPECTED_AGE_LABELS, *, schema_version: str = "3.0") -> dict[str, object]:
+def _valid_metadata() -> dict[str, object]:
     return {
         "dataset_name": "age_region_mixing_inputs",
-        "schema_version": schema_version,
-        "profile": "smoke",
+        "schema_version": "3.0",
+        "profile": "complete",
         "region_count": 2,
-        "age_count": len(age_labels),
-        "age_labels": list(age_labels),
+        "age_count": len(EXPECTED_AGE_LABELS),
+        "age_labels": list(EXPECTED_AGE_LABELS),
         "setting_names": list(EXPECTED_SETTING_NAMES),
         "contact_variants": list(EXPECTED_CONTACT_VARIANTS),
         "default_contact_variant": DEFAULT_CONTACT_VARIANT,
@@ -56,8 +56,8 @@ def _valid_metadata(age_labels: tuple[str, ...] = EXPECTED_AGE_LABELS, *, schema
 
 
 def test_public_loader_defaults_to_reciprocal_and_retains_both_variants(tmp_path):
-    npz_path = tmp_path / "smoke.npz"
-    metadata_path = tmp_path / "smoke.metadata.json"
+    npz_path = tmp_path / "complete.npz"
+    metadata_path = tmp_path / "complete.metadata.json"
     arrays = _valid_arrays()
     write_age_region_mixing_dataset(npz_path, metadata_path, arrays, _valid_metadata(), overwrite=False)
 
@@ -84,8 +84,8 @@ def test_public_loader_defaults_to_reciprocal_and_retains_both_variants(tmp_path
 
 
 def test_public_loader_supports_explicit_variant_and_rejects_unknown_variant(tmp_path):
-    npz_path = tmp_path / "smoke.npz"
-    metadata_path = tmp_path / "smoke.metadata.json"
+    npz_path = tmp_path / "complete.npz"
+    metadata_path = tmp_path / "complete.metadata.json"
     arrays = _valid_arrays()
     write_age_region_mixing_dataset(npz_path, metadata_path, arrays, _valid_metadata(), overwrite=False)
 
@@ -97,18 +97,6 @@ def test_public_loader_supports_explicit_variant_and_rejects_unknown_variant(tmp
     assert not np.allclose(published.contact_rates_by_setting, reciprocal.contact_rates_by_setting)
     with pytest.raises(ValueError, match="contact_variant must be one of"):
         load_age_region_mixing_inputs(npz_path, "China", contact_variant="balanced")
-
-
-def test_public_loader_retains_legacy_v2_sixteen_age_group_compatibility(tmp_path):
-    npz_path = tmp_path / "legacy.npz"
-    metadata_path = tmp_path / "legacy.metadata.json"
-    arrays = _valid_arrays(LEGACY_AGE_LABELS)
-    write_age_region_mixing_dataset(npz_path, metadata_path, arrays, _valid_metadata(LEGACY_AGE_LABELS, schema_version="2.0"), overwrite=False)
-
-    dataset = load_age_region_mixing_dataset(npz_path)
-
-    assert dataset.n_ages == 16
-    assert dataset.age_labels == LEGACY_AGE_LABELS
 
 
 def test_loader_rejects_metadata_array_mismatch(tmp_path):
@@ -164,7 +152,7 @@ def test_loader_rejects_reciprocal_variant_with_unbalanced_population_weighted_f
 @pytest.mark.parametrize(
     ("metadata_key", "metadata_value", "message"),
     [
-        ("schema_version", "1.0", "schema_version"),
+        ("schema_version", "2.0", "schema_version"),
         ("contact_variants", ["reciprocal", "published"], "contact_variants"),
         ("default_contact_variant", "published", "default_contact_variant"),
     ],

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "study": "sequential_vaccination_transition",
+  "version": "v1",
+  "production_ready": false,
+  "seed": 20261102,
+  "source": {
+    "root": "outputs/joint_vaccination_transition/v2_refinement",
+    "lineage_root": "outputs/joint_vaccination_transition/v1_recovery1",
+    "pins": {
+      "manifest_sha256": "bdd021b6e56d6ea1acccd86c6e4705270bee6a4e8729745e2be11d31919d4589",
+      "prepared_sha256": "49ae21b9e65b0e63b6a0442ea0f714948d09755d1fa9b2915f5ddf40edd3c7c0",
+      "validation_sha256": "5fd58278d58e356464dc7f9a1ebce50c576e77e82aa1183ff666e19a7b956ce0",
+      "summary_sha256": "5dbcf85f13c65a2923cac591415a79adfd4c7883829532e15af107df88e7750b"
+    },
+    "lineage_pins": {
+      "generation_manifest_sha256": "faa2e4329692e9493e395206c1bb8a45f08014168caf8f79a6c08211ae639aac",
+      "validation_revision_sha256": "36d4a60d7b1a7cd263395e4a83871a62b6eca524fb511b41b9811adc38ac5bae",
+      "validation_sha256": "d29edb76ac1b77d60301daa38e824b70ab2760967924e1fbf7844273590e0612",
+      "summary_sha256": "fd08c4f4431dc70ccb06ba8c29afd46e000e3cbe35eb089a27425a802356084c"
+    },
+    "frozen_dependencies": {
+      "path": "outputs/joint_vaccination_transition/v3_refinement/input_manifest.json",
+      "sha256": "a030652cc616db8d27373fc4e761e7e25a2bd3411d694066f5b31df4762db0fd"
+    },
+    "v2_source_snapshot": {
+      "path": "logs/joint_vaccination_transition/v3_refinement/v2_source_snapshot.json",
+      "sha256": "6933a16deb4ed0a60c287ff4b22b1bae2a0fee2526327cd65b47ea47b01726be"
+    }
+  },
+  "grid": {
+    "profiles": [
+      "v5",
+      "v6",
+      "v7"
+    ],
+    "r0_values": [
+      2.0,
+      5.0,
+      8.0,
+      11.0
+    ],
+    "objectives": [
+      "cumulative_infections",
+      "deaths",
+      "yll"
+    ],
+    "initial_indices": [
+      0,
+      100
+    ],
+    "budget_indices": [
+      0,
+      100
+    ],
+    "row_count": 3636,
+    "cell_count": 367236,
+    "shortage_cell_count": 77951
+  },
+  "search": {
+    "de_repeats": 2,
+    "de_population": 48,
+    "de_maxiter": 128,
+    "local_maxiter": 400,
+    "local_eps": 1e-07,
+    "local_ftol": 1e-12,
+    "de_tol": 1e-08,
+    "de_atol": 1e-10,
+    "acceptance_scaled_tolerance": 1e-06,
+    "distinct_start_tolerance": 1e-06
+  },
+  "artifacts": {
+    "output_root": "outputs/sequential_vaccination_transition/v1",
+    "log_root": "logs/sequential_vaccination_transition/v1"
+  },
+  "resources": {
+    "partition": null,
+    "cpus_per_job": null,
+    "memory_per_job": null,
+    "wall_time_per_stage": null,
+    "array_concurrency": null,
+    "node_hours_upper_bound": null,
+    "cpu_hours_upper_bound": null
+  }
+}

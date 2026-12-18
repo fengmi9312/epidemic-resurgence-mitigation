@@ -1,24 +1,18 @@
 """Numerical optimizers independent of scientific objectives."""
 
-from .specification import OptimizationConstraint, OptimizationProblem, Optimizer, OptimizerResult
+from .closure import closure_resource_weights, fixed_total_starts
+from .screening import fixed_total_screening_starts, screening_resource_weights
+from .search import OptimizationConstraint, OptimizationProblem, RepeatedSearchResult, deterministic_cell_seed, minimize_de_restarts, minimize_slsqp_multistart
 
-_BACKEND_EXPORTS = {"IRpropPlusResult", "MultiStartResult", "OptimizationRun", "minimize_irprop_plus", "minimize_multistart", "minimize_problem"}
-
-__all__ = ["OptimizationConstraint", "OptimizationProblem", "Optimizer", "OptimizerResult", *_BACKEND_EXPORTS]
-
-
-def __getattr__(name: str):
-    """Load numerical backends only when an optimizer name is requested."""
-    if name in {"IRpropPlusResult", "minimize_irprop_plus"}:
-        from .irprop_plus import IRpropPlusResult, minimize_irprop_plus
-
-        return {"IRpropPlusResult": IRpropPlusResult, "minimize_irprop_plus": minimize_irprop_plus}[name]
-    if name in {"MultiStartResult", "OptimizationRun", "minimize_multistart"}:
-        from .multistart import MultiStartResult, OptimizationRun, minimize_multistart
-
-        return {"MultiStartResult": MultiStartResult, "OptimizationRun": OptimizationRun, "minimize_multistart": minimize_multistart}[name]
-    if name == "minimize_problem":
-        from .scipy_backend import minimize_problem
-
-        return minimize_problem
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+__all__ = [
+    "OptimizationConstraint",
+    "OptimizationProblem",
+    "RepeatedSearchResult",
+    "closure_resource_weights",
+    "deterministic_cell_seed",
+    "fixed_total_screening_starts",
+    "fixed_total_starts",
+    "minimize_de_restarts",
+    "minimize_slsqp_multistart",
+    "screening_resource_weights",
+]

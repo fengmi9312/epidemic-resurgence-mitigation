@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "study": "sequential_vaccination_transition",
+  "version": "v2_restart_repair24_r1",
+  "chunk_index": 24,
+  "repair_rounds": 2,
+  "base_config": "config/experiments/sequential_vaccination_transition_v2_restart.json",
+  "base_manifest_sha256": "f820c9718e4f1eb8fc81e80f8b3edebc0f8b961322a8a07aff36121b8b708848",
+  "base_failure_record": {
+    "path": "outputs/sequential_vaccination_transition/v2_restart/chunks/chunk_24/failed.json",
+    "bytes": 743,
+    "sha256": "2a87092e8f9b155876993d5b23489125a55a18b8b9db50c8af2bed301c2054de"
+  },
+  "search": {
+    "de_repeats": 2,
+    "de_population": 48,
+    "de_maxiter": 128,
+    "local_maxiter": 800,
+    "local_eps": 1e-7,
+    "local_ftol": 1e-12,
+    "de_tol": 1e-8,
+    "de_atol": 1e-10,
+    "acceptance_scaled_tolerance": 1e-6,
+    "distinct_start_tolerance": 1e-6
+  },
+  "output_root": "outputs/sequential_vaccination_transition/v2_restart_repair24_r1",
+  "log_root": "logs/sequential_vaccination_transition/v2_restart_repair24_r1",
+  "scheduler": {
+    "partition": "v6_384",
+    "resources": {
+      "preflight": {"cpus": 4, "memory_gib": 16, "hours": 2},
+      "compute": {"cpus": 32, "memory_gib": 120, "hours": 120},
+      "validate-cells": {"cpus": 8, "memory_gib": 32, "hours": 12},
+      "aggregate": {"cpus": 4, "memory_gib": 16, "hours": 2},
+      "validate-aggregate": {"cpus": 4, "memory_gib": 16, "hours": 2}
+    }
+  }
+}

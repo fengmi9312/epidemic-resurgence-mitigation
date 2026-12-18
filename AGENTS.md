@@ -18,7 +18,6 @@
   - `AnalysisDataTmp/`
   - `ExperimentalData/`
   - `ExperimentalDataTmp/`
-  - `Figure/`
 - Files and directories inside the local repository, except for the read-only
   paths listed above, may be modified when required by the task.
 
@@ -64,6 +63,9 @@
 
 ## SLURM rules
 
+- Before every `sbatch` submission, read and follow
+  `docs/ServerSubmissionPolicy.md`. It is the mandatory submission, dependency,
+  handoff, monitoring, accounting, and synchronization policy.
 - Codex may submit and monitor SLURM jobs on `t6s009077@bscc-t6`.
 - SLURM job scripts, working directories, project environments, logs, outputs,
   checkpoints, and generated files must be located under:
@@ -83,21 +85,36 @@
   the authorized remote root.
 - Prefer the currently active partition reported by `sinfo`; do not assume that
   an inactive partition can accept jobs.
+- Submit all currently knowable stage transitions with scheduler-resident
+  dependencies, verify scheduler acceptance once, report the job IDs and log
+  paths, and end the active turn. Do not keep a foreground Codex turn open only
+  to poll unchanged scheduler state.
+- When the user explicitly requires automatic completion or synchronization,
+  use a supported background wake/monitor mechanism. If none is available,
+  hand off the job IDs and wait for a later user-resumed turn.
 
 ## Operating requirements
 
 ### Runtime artifact ownership
 
-- Do not create repository-root `logs/`, `outputs/`, or `smoke_tests/`
-  directories.
+- Do not create a repository-root `smoke_tests/` directory.
 - Data acquisition, preprocessing, and validation logs belong under
   `data_pipeline/logs/`.
 - Pytest logs, temporary files, and caches belong under `tests/logs/`,
   `tests/.pytest-tmp/`, and `tests/.pytest_cache/`.
-- Notebook results and execution logs belong under `notebooks/outputs/` and
-  `notebooks/logs/`.
-- Formal experiment results and logs belong under `experiments/outputs/` and
-  `experiments/logs/`.
+- Formal experiment results and logs belong under repository-root `outputs/`
+  and `logs/`.
+- Exploratory prototypes, results, and execution logs belong under
+  `exploration_pipeline/prototypes/`, `exploration_pipeline/outputs/`, and
+  `exploration_pipeline/logs/`.
+- Formal-result analysis code, figure-source data, and analysis logs belong
+  under `analysis_pipeline/scripts/`, `analysis_pipeline/outputs/`, and
+  `analysis_pipeline/logs/`.
+- Final curated images belong under repository-root `figures/`; plotting code
+  must remain under `analysis_pipeline/scripts/`, not beside rendered images.
+- The user-designated temporary screening diagnostics are a narrow exception:
+  their plotting code belongs under `analysis_pipeline/script_tmp/` and their
+  rendered images under `figures/tmp/`. They do not replace curated figures.
 - The project has no independent smoke-test package or workflow tier. Use
   pytest for fast software checks and explicitly named normal parameters for a
   small scientific run.
@@ -175,6 +192,33 @@ For every repository change, follow the Plan -> Implement -> Review workflow.
 
 - Keep edits scoped to the requested task.
 - Follow existing module boundaries, naming style, and local patterns.
+- Prefer the shortest explicit path from scientific inputs to results. For this
+  fixed age-closure study, use named functions and small data records instead
+  of registries, factories, generic strategy dispatch, or configuration
+  dictionaries passed through several layers.
+- Preserve the five focused model capabilities as mixins: age-region contacts,
+  closure control, screening, pre-vaccination state transformation, and
+  epidemic dynamics. Each mixin must own one coherent set of state and behavior;
+  screening owns the unit-rate survival profile and its effect on infectious
+  duration but never rewrites an existing infection-age history. The
+  pre-vaccination mixin owns allocation previews and recorded protected mass,
+  while applying the one allowed state-changing allocation remains explicit in
+  each concrete model. Keep closure and screening as parallel compositions:
+  `AgeRegionClosureModel` assembles contacts, closure, pre-vaccination, and
+  dynamics; `AgeRegionScreeningModel` assembles contacts, screening,
+  pre-vaccination, and dynamics. Cross-capability coordination belongs in the
+  respective concrete model. Do not add forwarding/helper mixins or a deep
+  mixin hierarchy.
+- Outside those deliberate model capabilities, add an abstraction only when it
+  has at least two real callers and makes both callers easier to understand. Do
+  not keep forwarding wrappers, compatibility aliases, unused extension points,
+  or duplicated result fields without an active consumer.
+- Keep responsibilities one-way and visible: epidemiological equations do not
+  know about optimizers; optimizers do not know about experiment files;
+  experiment modules assemble the two and own serialization and orchestration.
+- Name variables and functions with the study's terms (`closure`, phase,
+  cumulative final state, objective) so a reader can follow the model without
+  decoding framework terminology.
 - Keep Python function signatures on one line by default, even when they exceed
   conventional line-length limits. Use a multi-line signature only when the full
   parameter list is exceptionally long or genuinely difficult to read.

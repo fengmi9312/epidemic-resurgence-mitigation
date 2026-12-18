@@ -34,18 +34,7 @@ age_region_preprocessing:
     expected_excluded_regions:
       - "Andorra"
       - "Monaco"
-  profiles:
-    complete:
-      mode: "all_contact_regions_with_wpp_population"
-    smoke:
-      mode: "explicit_regions"
-      regions:
-        - "China"
-        - "Mozambique"
   outputs:
     complete_npz: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.npz"
     complete_metadata: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.metadata.json"
-    smoke_npz: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.npz"
-    smoke_metadata: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.metadata.json"
     complete_validation: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.validation.json"
-    smoke_validation: "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/smoke.validation.json"

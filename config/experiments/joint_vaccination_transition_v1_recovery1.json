@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "study": "joint_vaccination_transition",
+  "version": "v1",
+  "profiles": [
+    "v5",
+    "v6",
+    "v7"
+  ],
+  "objectives": [
+    "cumulative_infections",
+    "deaths",
+    "yll"
+  ],
+  "r0_values": [
+    2.0,
+    5.0,
+    8.0,
+    11.0
+  ],
+  "initial_intensity": {
+    "start": 0.0,
+    "step": 0.01,
+    "count": 101
+  },
+  "vaccine_budget": {
+    "start": 0.0,
+    "step": 0.01,
+    "count": 101
+  },
+  "search": {
+    "seed": 20261031,
+    "de_repeats": 2,
+    "de_maxiter": 80,
+    "de_population": 72,
+    "de_tol": 1E-08,
+    "de_atol": 1E-10,
+    "local_starts": 8,
+    "local_maxiter": 200,
+    "local_ftol": 1E-11,
+    "local_eps": 1E-07,
+    "agreement_scaled_tolerance": 1E-06,
+    "retry_repeats": 1,
+    "retry_maxiter": 160,
+    "neighbor_local_starts": 3,
+    "budget_refinement_passes": 2
+  },
+  "artifacts": {
+    "output_root": "outputs/joint_vaccination_transition/v1_recovery1",
+    "log_root": "logs/joint_vaccination_transition/v1_recovery1"
+  },
+  "recovery": {
+    "original_output_root": "outputs/joint_vaccination_transition/v1",
+    "original_manifest_path": "logs/joint_vaccination_transition/v1/local_manifest_before_submission.json",
+    "original_manifest_sha256": "1908428d4407c38af96bc18634b00dec01f461d9388db59ba46d827e3efe9279",
+    "original_tree_root": "logs/joint_vaccination_transition/v1/recovery_sources/original_tree"
+  }
+}

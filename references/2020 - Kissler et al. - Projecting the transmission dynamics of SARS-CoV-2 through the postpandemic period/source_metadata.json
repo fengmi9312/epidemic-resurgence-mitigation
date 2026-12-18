@@ -1,0 +1,17 @@
+{
+  "title": "Projecting the transmission dynamics of SARS-CoV-2 through the postpandemic period",
+  "doi": "10.1126/science.abb5793",
+  "pmcid": "PMC7164482",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7164482/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:18:49.596745+00:00",
+  "files": [
+    {
+      "filename": "2020 - Kissler et al. - Projecting the transmission dynamics of SARS-CoV-2 through the postpandemic period.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7164482.1/PMC7164482.1.pdf",
+      "bytes": 6458202,
+      "sha256": "66f08313dceee027323639a99980f495832bd8937d29c8da64a33b1df908a91c"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "The effect of public health measures on the 1918 influenza pandemic in U.S. cities",
+  "doi": "10.1073/pnas.0611071104",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1849868/",
+  "acquisition_source": "publisher website",
+  "downloaded_at_utc": "2026-08-09T23:19:21.465222+00:00",
+  "files": [
+    {
+      "filename": "2007 - Bootsma and Ferguson - The effect of public health measures on the 1918 influenza pandemic in U.S. cities.pdf",
+      "source_url": "https://europepmc.org/api/getPdf?pmcid=PMC1849868",
+      "bytes": 357795,
+      "sha256": "a6c589c4407440d5d77dc01a714b05d3e4b85d2a16cebf659cda80c3879b0f0d"
+    }
+  ],
+  "pmcid": "PMC1849868",
+  "unavailable_supplements": {
+    "status": "Publisher/Europe PMC attachment endpoints were unavailable during acquisition",
+    "filenames": [
+      "pnas_0611071104_index.html",
+      "pnas_0611071104_1.pdf"
+    ]
+  }
+}

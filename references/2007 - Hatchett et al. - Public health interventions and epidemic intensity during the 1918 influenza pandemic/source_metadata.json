@@ -1,0 +1,27 @@
+{
+  "title": "Public health interventions and epidemic intensity during the 1918 influenza pandemic",
+  "doi": "10.1073/pnas.0610941104",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1849867/",
+  "acquisition_source": "publisher website",
+  "downloaded_at_utc": "2026-08-09T23:19:23.636425+00:00",
+  "files": [
+    {
+      "filename": "2007 - Hatchett et al. - Public health interventions and epidemic intensity during the 1918 influenza pandemic.pdf",
+      "source_url": "https://europepmc.org/api/getPdf?pmcid=PMC1849867",
+      "bytes": 289581,
+      "sha256": "050c9a7cbbed932390bc49da1fd5a72a1d9dbf24a47cb9486ae62348aa5db063"
+    }
+  ],
+  "pmcid": "PMC1849867",
+  "unavailable_supplements": {
+    "status": "Publisher/Europe PMC attachment endpoints were unavailable during acquisition",
+    "filenames": [
+      "pnas_0610941104_index.html",
+      "pnas_0610941104_10941Table7.xls",
+      "pnas_0610941104_10941Table8.xls",
+      "pnas_0610941104_10941Table9.xls",
+      "pnas_0610941104_10941Table10.xls",
+      "pnas_0610941104_10941Table11.xls"
+    ]
+  }
+}

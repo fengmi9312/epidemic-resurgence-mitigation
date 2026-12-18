@@ -1,0 +1,35 @@
+{
+  "title": "Strategies for mitigating an influenza pandemic",
+  "doi": "10.1038/nature04795",
+  "pmcid": "PMC7095311",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7095311/",
+  "acquisition_source": "PMC Open Access S3 dataset",
+  "pmc_package_version": "1",
+  "downloaded_at_utc": "2026-08-09T23:18:13.522535+00:00",
+  "files": [
+    {
+      "filename": "2006 - Ferguson et al. - Strategies for mitigating an influenza pandemic.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7095311.1/PMC7095311.1.pdf",
+      "bytes": 691563,
+      "sha256": "d427ea8c7dad92a2ff4e741d03aec41fdef0909dc9c48073c46f6b166fe732c8"
+    },
+    {
+      "filename": "41586_2006_BFnature04795_MOESM28_ESM.pdf",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7095311.1/41586_2006_BFnature04795_MOESM28_ESM.pdf",
+      "bytes": 868096,
+      "sha256": "473433646284b3e5ceb966c13baacd219dca83720b6f31d245be399d93fd9177"
+    },
+    {
+      "filename": "41586_2006_BFnature04795_MOESM29_ESM.avi",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7095311.1/41586_2006_BFnature04795_MOESM29_ESM.avi",
+      "bytes": 25213952,
+      "sha256": "3a65ecdd97042d055e27c130685dfa729bd6318976485a9c7a9c1838478e3b96"
+    },
+    {
+      "filename": "41586_2006_BFnature04795_MOESM30_ESM.avi",
+      "source_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7095311.1/41586_2006_BFnature04795_MOESM30_ESM.avi",
+      "bytes": 28604928,
+      "sha256": "68fffd96c6dff74de9a2c8edd18e3b7f27800f5104b4f55b6ba32edb44917a7e"
+    }
+  ]
+}

@@ -1,1 +1,1 @@
-"""Tests for shared support modules."""
+"""Tests for support helpers."""

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "study": "joint_vaccination_transition",
+  "version": "v4_targeted",
+  "seed_config": "config/experiments/joint_vaccination_transition_v3_refinement.json",
+  "seed_manifest_sha256": "a030652cc616db8d27373fc4e761e7e25a2bd3411d694066f5b31df4762db0fd",
+  "completed_chunks": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "restart_chunks": [
+    0,
+    3,
+    6
+  ],
+  "completed_source_jobs": {
+    "1": "38483358_1",
+    "2": "38483358_2",
+    "4": "38483358_4",
+    "5": "38483358_5",
+    "7": "38483358_7",
+    "8": "38483358_8",
+    "9": "38489090_9",
+    "10": "38483358_10",
+    "11": "38483358_11",
+    "12": "38483358_12",
+    "13": "38483358_13",
+    "14": "38483358_14",
+    "15": "38489090_15",
+    "16": "38483358_16",
+    "17": "38483358_17",
+    "18": "38483358_18",
+    "19": "38483358_19",
+    "20": "38483358_20",
+    "21": "38483358_21",
+    "22": "38483358_22",
+    "23": "38483358_23",
+    "24": "38483358_24",
+    "25": "38483358_25",
+    "26": "38483358_26",
+    "27": "38483358_27",
+    "28": "38483358_28",
+    "29": "38483358_29",
+    "30": "38483358_30",
+    "31": "38483358_31",
+    "32": "38483358_32",
+    "33": "38483358_33",
+    "34": "38483358_34",
+    "35": "38483358_35"
+  },
+  "plan_record": {
+    "path": "config/experiments/joint_vaccination_transition_v4_targeted.plan_v2.json",
+    "sha256": "66542b92bbf1c916f28470b7d6ff956ac516b0e40dd0b1a0b726812ce656b1ba",
+    "bytes": 1187502
+  },
+  "donor_distances": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "search": {
+    "seed": 20261103,
+    "de_population": 96,
+    "de_maxiter": 384,
+    "de_repeats": 2,
+    "local_maxiter": 600,
+    "local_ftol": 1e-12,
+    "local_eps": 1e-07,
+    "de_tol": 1e-09,
+    "de_atol": 1e-11
+  },
+  "audit": {
+    "local_maxiter": 600,
+    "acceptance_scaled_tolerance": 1e-06
+  },
+  "output_root": "outputs/joint_vaccination_transition/v4_targeted",
+  "log_root": "logs/joint_vaccination_transition/v4_targeted",
+  "scientific_contract": {
+    "joint_vaccine_and_npi_optimization": true,
+    "primary_epidemic_objective_unchanged": true,
+    "secondary_selection_applied": false,
+    "allocation_smoothing_applied": false,
+    "strict_incumbent_non_worsening": true,
+    "full_grid_validation_required": true
+  },
+  "scheduler": {
+    "partition": "v6_384",
+    "array_tasks": 13,
+    "array_concurrency": 13,
+    "resources": {
+      "preflight": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      },
+      "compute": {
+        "cpus": 96,
+        "memory_gib": 360,
+        "hours": 120
+      },
+      "validate-cells": {
+        "cpus": 32,
+        "memory_gib": 120,
+        "hours": 24
+      },
+      "aggregate": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      },
+      "validate-aggregate": {
+        "cpus": 4,
+        "memory_gib": 16,
+        "hours": 2
+      }
+    }
+  }
+}

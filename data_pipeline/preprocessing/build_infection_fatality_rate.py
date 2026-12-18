@@ -14,37 +14,18 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from data_pipeline.acquisition.acquire_infection_fatality_rate import SOURCE_DOI, SOURCE_PMCID, extract_model_spec_from_xml, sha256_file
+from data_pipeline.acquisition.acquire_infection_fatality_rate import SOURCE_DOI, SOURCE_PMCID, extract_model_spec_from_xml
+from data_pipeline.file_ops import repository_display_path as display_source_path, require_writable_repo_output, sha256_file
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-READ_ONLY_REPO_DIRS = tuple(REPO_ROOT / name for name in ("AnalysisData", "AnalysisDataTmp", "ExperimentalData", "ExperimentalDataTmp", "Figure"))
 WPP_AGE_LABELS = tuple([f"{start}-{start + 4}" for start in range(0, 100, 5)] + ["100+"])
 WPP_REPRESENTATIVE_AGES = np.r_[np.arange(2.5, 100.0, 5.0), 102.5]
-
-
-def require_writable_repo_output(value: str | Path) -> Path:
-    path = Path(value).resolve()
-    try:
-        path.relative_to(REPO_ROOT)
-    except ValueError as exc:
-        raise ValueError(f"IFR output must stay inside the repository: {path}") from exc
-    if any(path == root or root in path.parents for root in READ_ONLY_REPO_DIRS):
-        raise ValueError(f"IFR output cannot be written under a read-only project directory: {path}")
-    return path
 
 
 def resolve_path(value: str | Path) -> Path:
     path = Path(value)
     return path.resolve() if path.is_absolute() else (REPO_ROOT / path).resolve()
-
-
-def display_source_path(path: Path) -> str:
-    resolved = path.resolve()
-    try:
-        return resolved.relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        return str(resolved)
 
 
 def load_config(path: Path) -> dict[str, Any]:

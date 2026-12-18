@@ -1,0 +1,44 @@
+{
+  "title": "Mitigation strategies for pandemic influenza in the United States",
+  "doi": "10.1073/pnas.0510978103",
+  "landing_page": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1458676/",
+  "acquisition_source": "publisher website",
+  "downloaded_at_utc": "2026-08-09T23:19:16.279325+00:00",
+  "files": [
+    {
+      "filename": "2006 - Germann et al. - Mitigation strategies for pandemic influenza in the United States.pdf",
+      "source_url": "https://europepmc.org/api/getPdf?pmcid=PMC1458676",
+      "bytes": 1614702,
+      "sha256": "68fb6b8b7c715de2fd9d6e36a372ab28e32b356f1e00feafe6306dee87128bb5"
+    }
+  ],
+  "pmcid": "PMC1458676",
+  "unavailable_supplements": {
+    "status": "Publisher/Europe PMC attachment endpoints were unavailable during acquisition",
+    "filenames": [
+      "pnas_0601266103_index.html",
+      "pnas_0601266103_1.pdf",
+      "pnas_0601266103_2.pdf",
+      "pnas_0601266103_3.pdf",
+      "pnas_0601266103_4.pdf",
+      "pnas_0601266103_5.pdf",
+      "pnas_0601266103_6.pdf",
+      "pnas_0601266103_7.pdf",
+      "pnas_0601266103_8.pdf",
+      "pnas_0601266103_9.pdf",
+      "pnas_0601266103_10.pdf",
+      "pnas_0601266103_11.pdf",
+      "pnas_0601266103_12.pdf",
+      "pnas_0601266103_13.pdf",
+      "pnas_0601266103_14.pdf",
+      "pnas_0601266103_15.pdf",
+      "pnas_0601266103_16.pdf",
+      "pnas_0601266103_18.pdf",
+      "pnas_0601266103_19.pdf",
+      "pnas_0601266103_01266Movie1.mov",
+      "pnas_0601266103_01266Movie2.mov",
+      "pnas_0601266103_01266Movie3.mov",
+      "pnas_0601266103_01266Movie4.mov"
+    ]
+  }
+}

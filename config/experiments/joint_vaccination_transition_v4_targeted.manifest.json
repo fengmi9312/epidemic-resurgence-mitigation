@@ -1,0 +1,413 @@
+{
+  "code_records": [
+    {
+      "bytes": 14420,
+      "path": "analysis_pipeline/script_tmp/plot_joint_vaccination_transition.py",
+      "sha256": "9529df0ee2a613c7ec6f5bd1ec065e412ab6dd171d52d480729387fd27b445a9"
+    },
+    {
+      "bytes": 8365,
+      "path": "analysis_pipeline/script_tmp/plot_joint_vaccination_transition_refined.py",
+      "sha256": "283607161b7a3246b12415ae10b0c2018f164023ba697342152ea5c2625458fe"
+    },
+    {
+      "bytes": 3650,
+      "path": "config/experiments/first_opt_screening_dynamics_v5.json",
+      "sha256": "0d4a20244379d0b9a6243df4a18f5931eb2c061f6b6a4c09ef000d3e61150bac"
+    },
+    {
+      "bytes": 3650,
+      "path": "config/experiments/first_opt_screening_dynamics_v6.json",
+      "sha256": "8c00a046a0d916cc6017089ca4abf6fa17e835009777ccc7900392ad3a151249"
+    },
+    {
+      "bytes": 3649,
+      "path": "config/experiments/first_opt_screening_dynamics_v7.json",
+      "sha256": "8601765f15a44fc98cd99a3d44638ea0b6be1d2ce409f7a74789690b72fb787d"
+    },
+    {
+      "bytes": 1459,
+      "path": "config/experiments/joint_vaccination_transition_v1_recovery1.json",
+      "sha256": "ea7bda9183e2631014771c14b83b21dc72c6a10b721726806bb735a3f27bc28c"
+    },
+    {
+      "bytes": 1552,
+      "path": "config/experiments/joint_vaccination_transition_v2_refinement.json",
+      "sha256": "961ad6ebf6a7652ec0f2aa15ac86a2d43f01b4202fdd675158168e9ee98a37ac"
+    },
+    {
+      "bytes": 2085,
+      "path": "config/experiments/joint_vaccination_transition_v3_refinement.json",
+      "sha256": "e3be9c2a51d384d351769f0a3a5adafe5e016f266c68759d640ffd055e26efc0"
+    },
+    {
+      "bytes": 795,
+      "path": "experiments/first_opt_screening_dynamics/__init__.py",
+      "sha256": "0859f376abaeac63057a2389b115d098b0a58173fbc9b6925175d3e1549c1193"
+    },
+    {
+      "bytes": 16956,
+      "path": "experiments/first_opt_screening_dynamics/aggregate.py",
+      "sha256": "4ec3f5c19176bf96e7e6d6888a460498fb13fadb409e85864c04909e176113e7"
+    },
+    {
+      "bytes": 21668,
+      "path": "experiments/first_opt_screening_dynamics/configuration.py",
+      "sha256": "fe38982bfbd08343f86d60050c0062defb538df095bf0336531e40cb3d5ba1ea"
+    },
+    {
+      "bytes": 3553,
+      "path": "experiments/first_opt_screening_dynamics/io.py",
+      "sha256": "d7235ac5b65063138b399dcffff0cc3e0d2fdeeaed340e1c35a4a7fc6ed72d8e"
+    },
+    {
+      "bytes": 9072,
+      "path": "experiments/first_opt_screening_dynamics/model.py",
+      "sha256": "4a7198d410fcd5233fc0d8a731350bc0b65dacd4615b94ab9e7eb7f460cebc3a"
+    },
+    {
+      "bytes": 27673,
+      "path": "experiments/first_opt_screening_dynamics/optimization.py",
+      "sha256": "12776209ea7c161a74d176280af793fc7cb0e7c7d304bd4149a85ab8b73af04f"
+    },
+    {
+      "bytes": 16115,
+      "path": "experiments/first_opt_screening_dynamics/run.py",
+      "sha256": "7e57934ea8059259514ca6ea613a90282dacc56acb3d6cf2ed8545c0c536983f"
+    },
+    {
+      "bytes": 7045,
+      "path": "experiments/first_opt_screening_dynamics/storage.py",
+      "sha256": "c4e2b6866875ffa4de885f243f6b7c9d55a3f45985d0ee95766a1634b7780206"
+    },
+    {
+      "bytes": 36609,
+      "path": "experiments/first_opt_screening_dynamics/validation.py",
+      "sha256": "5652b0c33a92ff99108a61f389d831511cf2df0959839b728c8b34b373ee2b69"
+    },
+    {
+      "bytes": 6706,
+      "path": "experiments/free_screening_dynamics/configuration.py",
+      "sha256": "f1f25b3a5c126703afbc4dff477dda9ac56c3ee60df3ff61481e16b9fb5d2c8e"
+    },
+    {
+      "bytes": 13181,
+      "path": "experiments/free_screening_dynamics/model.py",
+      "sha256": "7e7d879b60506a1490bb5dcc8c87b99f2d2e523dc242cf7fcd07f4ff3fa2bf45"
+    },
+    {
+      "bytes": 75,
+      "path": "experiments/joint_vaccination_transition/__init__.py",
+      "sha256": "2f296456041b95726882f50ad31c4db6106bbcb72e941900f861b0603db6c787"
+    },
+    {
+      "bytes": 9614,
+      "path": "experiments/joint_vaccination_transition/configuration.py",
+      "sha256": "bab3d1fac8fcbc281b92c289248118e33b0710d2758d77151340d09a76164c17"
+    },
+    {
+      "bytes": 20058,
+      "path": "experiments/joint_vaccination_transition/engine.py",
+      "sha256": "5ec2d0d0e797bae339b78cd820672d3ab26392146a379eaff55797e64f86323a"
+    },
+    {
+      "bytes": 23560,
+      "path": "experiments/joint_vaccination_transition/grid_refinement.py",
+      "sha256": "2d2ba67febf609b984f075ef82b9477174ee742b40e9efcc6f1ae94a89f4bf53"
+    },
+    {
+      "bytes": 2723,
+      "path": "experiments/joint_vaccination_transition/io.py",
+      "sha256": "0e2e5a7482b6eff6c33c3bee35cb4d85476a4b1df5bc31b3bf723771f8871d75"
+    },
+    {
+      "bytes": 13814,
+      "path": "experiments/joint_vaccination_transition/recovery.py",
+      "sha256": "e43388cf37bddf8d4fa46b38c99cff77575ccd9efe495c7a7839727c4361d54a"
+    },
+    {
+      "bytes": 19317,
+      "path": "experiments/joint_vaccination_transition/refinement_configuration.py",
+      "sha256": "77c5abc1b3c08d778d157a2a56804a6e735e6a5e39200d15a092317c3b01633a"
+    },
+    {
+      "bytes": 34753,
+      "path": "experiments/joint_vaccination_transition/refinement_run.py",
+      "sha256": "d6ab76cde064ce62f3e7aa72ff5b594d431ad0369256f9271206cf1e59c3fb88"
+    },
+    {
+      "bytes": 25804,
+      "path": "experiments/joint_vaccination_transition/run.py",
+      "sha256": "e46f1d11269f33b6fa440ad00316a67bb09677eb59b7405d0bd9fb4be7f99ede"
+    },
+    {
+      "bytes": 3193,
+      "path": "experiments/joint_vaccination_transition/slurm/refinement.sbatch",
+      "sha256": "96b374419f5d6fb77072a53c25d9a4e7d726356346120f1b131fbfd3bf86657f"
+    },
+    {
+      "bytes": 3019,
+      "path": "experiments/joint_vaccination_transition/slurm/run.sbatch",
+      "sha256": "5914eb8f9afd371532007b90b895b7a42787649aadd9c6f00033c78a2820ccc0"
+    },
+    {
+      "bytes": 18665,
+      "path": "experiments/joint_vaccination_transition/slurm/submit.py",
+      "sha256": "db0197e8c2687f443bd16af27b412036d7d47c6d607c79500bf5e1087245f888"
+    },
+    {
+      "bytes": 14633,
+      "path": "experiments/joint_vaccination_transition/slurm/submit_refinement.py",
+      "sha256": "4526a8a9848ba8cd87961187fcf45996439c8197712d445fcca257ab6c94ba76"
+    },
+    {
+      "bytes": 12548,
+      "path": "experiments/joint_vaccination_transition/slurm/submit_validation_retry.py",
+      "sha256": "22ffe9975674cc2aca4af30a96f945280ff4476a25dd0b4c40df5c68dccdd863"
+    },
+    {
+      "bytes": 1802,
+      "path": "experiments/joint_vaccination_transition/slurm/targeted.sbatch",
+      "sha256": "0af1cd6a5d3fc452afd483105a5eac41cc43044c2912b58c46bd56aafefce98a"
+    },
+    {
+      "bytes": 20145,
+      "path": "experiments/joint_vaccination_transition/slurm/targeted_submit.py",
+      "sha256": "15f40844d56ec9434ab7a1e2cc15e1669b41dd45438cd2007e022650fb323b3b"
+    },
+    {
+      "bytes": 2411,
+      "path": "experiments/joint_vaccination_transition/slurm/validation_retry.sbatch",
+      "sha256": "6a747369c6aff2715652bb2633660808add2b052b6592a1563ab03d5f209bf0a"
+    },
+    {
+      "bytes": 18051,
+      "path": "experiments/joint_vaccination_transition/sync_from_server.ps1",
+      "sha256": "b3c5691eb796528e927a8e6c512723fbf8552adef74f25b89e734c268141f5f3"
+    },
+    {
+      "bytes": 17002,
+      "path": "experiments/joint_vaccination_transition/sync_refinement_from_server.ps1",
+      "sha256": "8562ffe6b5381133b4e9e5e645d91f7d23563c9651a5f42ae9f7d1970ef8fb02"
+    },
+    {
+      "bytes": 10658,
+      "path": "experiments/joint_vaccination_transition/targeted.py",
+      "sha256": "62727186b157348d5bd32cafe9836f2c91880a170f7bf01033708600ad76b707"
+    },
+    {
+      "bytes": 10481,
+      "path": "experiments/joint_vaccination_transition/targeted_plan.py",
+      "sha256": "1c9ce5ee5a08b3674474b02464b439ca2d71512f1e1c888482853fc25d9328f5"
+    },
+    {
+      "bytes": 25610,
+      "path": "experiments/joint_vaccination_transition/targeted_run.py",
+      "sha256": "c96c545042ad50d8b3afbb1bce09f05718b616adf0a1f7309ee9985864eebbab"
+    },
+    {
+      "bytes": 26383,
+      "path": "experiments/joint_vaccination_transition/validation.py",
+      "sha256": "f4a58d6a412a4f33e70c75e3164ccc56ce742739e6e024f7d5223a3829f55e8e"
+    },
+    {
+      "bytes": 8491,
+      "path": "experiments/joint_vaccination_transition/validation_revision.py",
+      "sha256": "b440473f29619931632cfe36bdca8bb8e42a69266085fcc101b220e1b1cf3e21"
+    },
+    {
+      "bytes": 617,
+      "path": "experiments/screening_profiles.py",
+      "sha256": "e5afa9ddaf7ec8bd99b136a1b575aee0fd383340f0167997e3d06c612a5dc53a"
+    },
+    {
+      "bytes": 0,
+      "path": "src/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 316,
+      "path": "src/age_region_closure/__init__.py",
+      "sha256": "4f192286ecaca4ee62d0614659432a8e3eaf6f6316482f4dc0f9a1c0797f6fb2"
+    },
+    {
+      "bytes": 4647,
+      "path": "src/age_region_closure/calculations.py",
+      "sha256": "22148a7b76f28601693a94fca105844cdb85ee50d4443301139314e2fc917c4a"
+    },
+    {
+      "bytes": 600,
+      "path": "src/data_loaders/__init__.py",
+      "sha256": "32f71991c75cc72c0c8457f4be08e8f16c27c49eb7065762b0239ecf62577992"
+    },
+    {
+      "bytes": 14493,
+      "path": "src/data_loaders/age_region_mixing.py",
+      "sha256": "4244d66ed2ee7f5bdd41071f90612193b6a89ed1fd8aedb3de040e84c14a999a"
+    },
+    {
+      "bytes": 964,
+      "path": "src/epidemiology/__init__.py",
+      "sha256": "c1381d2c0d3e6227cb35b0e09cf34cc339c81f1dd09854fb5529bea886102a93"
+    },
+    {
+      "bytes": 14071,
+      "path": "src/epidemiology/final_size.py",
+      "sha256": "d2bc9fbda2af52f4f56a0a6b123694ff6dfe57effe48b604cb34e55bd47027eb"
+    },
+    {
+      "bytes": 5304,
+      "path": "src/epidemiology/generation_interval.py",
+      "sha256": "e396787c2f17e56f4083f18ec1c6aaf1392d546f26b73ad625bad63cead438f4"
+    },
+    {
+      "bytes": 6480,
+      "path": "src/epidemiology/survival.py",
+      "sha256": "6061025cd188fde81fbfb1ffa3f37642f21a2e69bfe40d92b999692e8a2b9a3d"
+    },
+    {
+      "bytes": 4511,
+      "path": "src/epidemiology/transmission.py",
+      "sha256": "dd9e27a156655266786fe91972a843baeff6978dce939e019e8087bfc5c0183a"
+    },
+    {
+      "bytes": 875,
+      "path": "src/final_state/__init__.py",
+      "sha256": "35b66b68fdbd928677b750a0a78318c2786e2600fd8a01bbbd532e6fe7bce7f9"
+    },
+    {
+      "bytes": 1318,
+      "path": "src/final_state/diagnostics.py",
+      "sha256": "02f405baaaaecc09e74f557f5f09ee6fe10e66623e25962b69778e737a1ce30f"
+    },
+    {
+      "bytes": 6668,
+      "path": "src/final_state/inputs.py",
+      "sha256": "66632ba816334b6c671247e6df3e2e3692833726a539dbe5c77cd517de93ef94"
+    },
+    {
+      "bytes": 8687,
+      "path": "src/final_state/prediction.py",
+      "sha256": "c8e72459dd95a060aef866102a502f873fb7dc03c514d1d9fa665212d80bc85d"
+    },
+    {
+      "bytes": 285,
+      "path": "src/models/__init__.py",
+      "sha256": "fcf67a9ca894cfc5791e0d96c0a93b2d1a0e6d1d24b1a3d32288a292b642ed0f"
+    },
+    {
+      "bytes": 74,
+      "path": "src/models/_mixins/__init__.py",
+      "sha256": "a94431e3111e41d369999350fa0e3c702750a76bb92992975df882ca6934f794"
+    },
+    {
+      "bytes": 3079,
+      "path": "src/models/_mixins/age_region_contacts.py",
+      "sha256": "b7fdf0ca92656bb3994d6999d45b0481e31d4855dbbfc0b25c1f6c857a8045ed"
+    },
+    {
+      "bytes": 2260,
+      "path": "src/models/_mixins/closure.py",
+      "sha256": "3c3b2c1d6ceb67de9d822e7b7f2267f29d08dbf270f6e34d39ecd61545215990"
+    },
+    {
+      "bytes": 7337,
+      "path": "src/models/_mixins/dynamics.py",
+      "sha256": "bf591093fbdf2049f544d20b76eb40944d82ddf61023b364b0714b67ccdcb967"
+    },
+    {
+      "bytes": 2456,
+      "path": "src/models/_mixins/prevaccination.py",
+      "sha256": "3579190c001a39f36c2bf26c807f49e6bfa6cb613328055f88f1ee8f4b2623b4"
+    },
+    {
+      "bytes": 8088,
+      "path": "src/models/_mixins/screening.py",
+      "sha256": "f84814c4e317873c60a01f9e01f67ad626f371ec142eba3c6688da46d7b829f1"
+    },
+    {
+      "bytes": 2837,
+      "path": "src/models/age_region_closure.py",
+      "sha256": "5551c5772acbae5bfcc224edd0a8a2d04c496bf6a8a236c3858c46b80ac80e07"
+    },
+    {
+      "bytes": 4066,
+      "path": "src/models/age_region_screening.py",
+      "sha256": "03f163f6222179c16f62d30a29cc1ee274c378d0602a295065dcf01a89ef8ccf"
+    },
+    {
+      "bytes": 692,
+      "path": "src/optimizers/__init__.py",
+      "sha256": "5a25b312790b80fd128011eaf7d0efd862bec4cd1b7fe38fae7f128a86a3a915"
+    },
+    {
+      "bytes": 4771,
+      "path": "src/optimizers/closure.py",
+      "sha256": "f2549bf0e97dc862d30768b5d0e69c9230df0ca2f286b9fb057118ae81cbe3a9"
+    },
+    {
+      "bytes": 4103,
+      "path": "src/optimizers/screening.py",
+      "sha256": "09aebf08367a7221f898b9e7656b94ad94a291669500a70df103fa2ae351a04a"
+    },
+    {
+      "bytes": 18371,
+      "path": "src/optimizers/search.py",
+      "sha256": "6af3ccd0d030284ecba2e26bbb552dbe39db793f4cc9abcb309ec50a7b93545c"
+    },
+    {
+      "bytes": 604,
+      "path": "src/prevaccination/__init__.py",
+      "sha256": "69f7e1fe4fcc1bd0e30f2176a26dd04ec7509c77c854a44882d9e161ec7200d6"
+    },
+    {
+      "bytes": 4540,
+      "path": "src/prevaccination/calculations.py",
+      "sha256": "6a1a098a9e83389bf54d19e282994077356b7089a6d108f5d3df5e5a1b3347be"
+    },
+    {
+      "bytes": 6281,
+      "path": "src/prevaccination/problems.py",
+      "sha256": "3af411d6f99840d6ffb2052b3c87cc73851d9ca3b367c1d3f8a6950fd9b55b45"
+    },
+    {
+      "bytes": 64,
+      "path": "src/support/__init__.py",
+      "sha256": "896c20672c9e182bb4ea0086645b3c90b5038cde176ed59aaa795da01d867f5b"
+    },
+    {
+      "bytes": 2634,
+      "path": "src/support/tensors.py",
+      "sha256": "8932873818e5fb68bfe44ca42eae59a76cde2a2e388e1e456a6e4257d830718b"
+    }
+  ],
+  "config_record": {
+    "bytes": 3233,
+    "path": "config/experiments/joint_vaccination_transition_v4_targeted.json",
+    "sha256": "8d3340c20778cf210e83c6b5408d7beca292ad587150e96032e0f2355aef070f"
+  },
+  "expected_cell_count": 367236,
+  "expected_row_count": 3636,
+  "full_scientific_acceptance": false,
+  "plan_record": {
+    "bytes": 1187502,
+    "path": "config/experiments/joint_vaccination_transition_v4_targeted.plan_v2.json",
+    "sha256": "66542b92bbf1c916f28470b7d6ff956ac516b0e40dd0b1a0b726812ce656b1ba"
+  },
+  "schema_version": 1,
+  "scientific_contract": {
+    "allocation_smoothing_applied": false,
+    "full_grid_validation_required": true,
+    "joint_vaccine_and_npi_optimization": true,
+    "primary_epidemic_objective_unchanged": true,
+    "secondary_selection_applied": false,
+    "strict_incumbent_non_worsening": true
+  },
+  "seed_manifest_record": {
+    "bytes": 512291,
+    "path": "outputs/joint_vaccination_transition/v3_refinement/input_manifest.json",
+    "sha256": "a030652cc616db8d27373fc4e761e7e25a2bd3411d694066f5b31df4762db0fd"
+  },
+  "study": "joint_vaccination_transition",
+  "version": "v4_targeted"
+}

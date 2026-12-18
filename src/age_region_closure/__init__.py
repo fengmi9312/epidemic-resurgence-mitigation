@@ -1,6 +1,5 @@
-"""External calculations and problems for four-setting age-region closure."""
+"""Three-control age-region closure policy and final-state prediction."""
 
-from .calculations import age_region_closure_parameters, build_age_region_closure_phase_parameters, fill_candidate_closure, predict_age_region_closure_final_states, select_final_state_target
-from .problems import build_age_region_closure_final_state_problem
+from .calculations import expand_nonhome_closure, nonhome_closure_resource_weights, predict_age_region_closure_final_states
 
-__all__ = ["age_region_closure_parameters", "build_age_region_closure_final_state_problem", "build_age_region_closure_phase_parameters", "fill_candidate_closure", "predict_age_region_closure_final_states", "select_final_state_target"]
+__all__ = ["expand_nonhome_closure", "nonhome_closure_resource_weights", "predict_age_region_closure_final_states"]

@@ -136,13 +136,13 @@ J_2(\mathbf u)=\mathbf p^\mathsf{T}\mathbf C^{(2)}(\mathbf u).
 
 当前偏理论的基准模型使用居留结构与人口重建城市层面的传播矩阵 `totmat`，同时把地点层面的有效人口密度乘子统一设为 1。下图同时展示该矩阵与模型使用的城市常住人口分布。
 
-![城市 totmat 与常住人口分布](../notebooks/outputs/complete_closure_r0_grid/spatial_totmat_and_population.png)
+![城市 totmat 与常住人口分布](../exploration_pipeline/outputs/complete_closure_r0_grid/spatial_totmat_and_population.png)
 
 *图 1. 探索性模型使用的 297 城市传播矩阵（`totmat`，颜色采用对数尺度）和城市常住人口占比。矩阵中的白色单元表示数值为 0 或被遮罩的项。本图描述的是经过标准化、偏理论的基准设定，而不是经过经验人口密度缩放的接触结构。*
 
 即使在当前地点人口密度乘子固定不变的理论设定中，居留数据所产生的有效在场人口 \(R\mathbf p\) 仍然具有明显异质性。
 
-![297 个城市的有效在场人口](../notebooks/outputs/complete_closure_r0_grid/effective_presence_by_city.png)
+![297 个城市的有效在场人口](../exploration_pipeline/outputs/complete_closure_r0_grid/effective_presence_by_city.png)
 
 *图 2. 297 个城市系统中的有效在场人口。该指标由居留矩阵与常住人口权重共同计算得到，是解释空间封控分配模式的候选指标之一。*
 
@@ -179,7 +179,7 @@ J_2(\mathbf u)=\mathbf p^\mathsf{T}\mathbf C^{(2)}(\mathbf u).
 
 下面的四联图比较了当前保存的两类策略在第一波和全周期目标下的结果。
 
-![R0 与封控预算参数网格的探索性热图](../notebooks/outputs/complete_closure_r0_grid/closure_r0_heatmaps.png)
+![R0 与封控预算参数网格的探索性热图](../exploration_pipeline/outputs/complete_closure_r0_grid/closure_r0_heatmaps.png)
 
 *图 3. 探索性最终规模热图。上排使用第一波导向的封控分配，下排使用全周期导向的封控分配；左列表示第一波最终移除比例，右列表示解除封控后两波累计最终移除比例。图中结果来自当前局部求解器，尚未被认证为全局最优解。*
 
@@ -216,13 +216,13 @@ J_2(\mathbf u)=\mathbf p^\mathsf{T}\mathbf C^{(2)}(\mathbf u).
 
 第一波结果曲线显示了选择全周期策略所付出的短期代价。
 
-![第一波最终规模随封控预算变化](../notebooks/outputs/complete_closure_r0_grid/first_final_by_closure.png)
+![第一波最终规模随封控预算变化](../exploration_pipeline/outputs/complete_closure_r0_grid/first_final_by_closure.png)
 
 *图 4. 当前保存的第一波导向策略和全周期导向策略所产生的第一波最终规模。全周期导向策略通常表现为第一波最终规模更高，尤其是在中等及较高 \(R_0\) 下。*
 
 当在解除封控后评价相同策略时，二者的相对顺序会发生变化。
 
-![全周期最终规模随封控预算变化](../notebooks/outputs/complete_closure_r0_grid/second_final_by_closure.png)
+![全周期最终规模随封控预算变化](../exploration_pipeline/outputs/complete_closure_r0_grid/second_final_by_closure.png)
 
 *图 5. 两类当前保存策略在解除封控后的累计最终规模。当前全周期导向曲线通常在中等预算处出现最低点，体现了“临时封控强度与全周期结果之间可能不是单调关系”这一预期现象。曲线的精确位置仍需经过优化器验证。*
 
@@ -262,7 +262,7 @@ SciPy 目标函数使用 NumPy 不动点计算，而提供给优化器的梯度�
 
 当前策略相关性热图存在突变和未定义单元。在 400 个第一波分配中有 20 个、在 400 个全周期分配中有 26 个，在数值精度下完全均匀。两类策略中预算为 1 的各 20 个分配必然是均匀策略；另外 6 个非平凡预算下的全周期分配也严格均匀。完全或近似均匀的策略会使 Pearson 相关系数不稳定或未定义。相邻网格的突然变化也可能来自不一致的局部解分支，而不是真实的科学关系。
 
-![当前策略相关性诊断](../notebooks/outputs/complete_closure_r0_grid/strategy_correlations.png)
+![当前策略相关性诊断](../exploration_pipeline/outputs/complete_closure_r0_grid/strategy_correlations.png)
 
 *图 6. 当前保存的封控分配与有效在场人口之间，以及两类目标的封控分配之间的人口加权相关性。现阶段不应对图中的白色单元或突变作科学解释；本图用于记录促使我们审查优化器的数值问题。*
 

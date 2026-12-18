@@ -10,9 +10,11 @@ mandatory for Codex work in this repository.
 |---|---|---|
 | `README.md` | Canonical project entry point | Complete but concise current structure, scope, environment, commands, and links |
 | `README.zh-CN.md` | Chinese mirror of the project entry point | Must remain semantically synchronized with `README.md` |
-| `docs/ProjectArchitecture.md` | Detailed current-state architecture | Module responsibilities, scientific contracts, data/model/control flow, notebook/experiment entry points, and scheduling |
+| `docs/RepositoryStructure.md` | Canonical Git-visible directory inventory | Every active directory, its responsibility, root entry points, and artifact flow; omit directories ignored in their entirety |
+| `docs/ProjectArchitecture.md` | Detailed current-state architecture | Module responsibilities, scientific contracts, data/model/control flow, exploration/analysis/experiment entry points, and scheduling |
 | `docs/ReproducibleWorkflow.md` | Operational reproduction guide | Commands, workflow targets, artifact ownership, validation, and execution policy |
-| Domain README files | Local operating instructions | Details specific to `data_pipeline/`, `tests/`, `notebooks/`, or `experiments/` |
+| `docs/ServerSubmissionPolicy.md` | Mandatory remote execution policy | Preflight, dependencies, submission handoff, monitoring, completion, synchronization, and accounting |
+| Domain README files | Local operating instructions | Details specific to `data_pipeline/`, `tests/`, `exploration_pipeline/`, `analysis_pipeline/`, or `experiments/` |
 | `docs/ProjectHistory.md` | Chronological historical record | Material decisions and completed changes; never used as the current specification |
 | `docs/MigrationPlan.md` | Remaining refactor work | Open migration targets and completed migration status, not general history |
 | `docs/LegacyFuncMigration.md` | Legacy API mapping | Updated only when a legacy mapping or its replacement contract changes |
@@ -26,7 +28,9 @@ in place.
 ## Change-to-document matrix
 
 An item marked “required” must be updated in the same change. “If affected” means
-the file is updated only when its stated content actually changes.
+the file is updated only when its stated content actually changes. Any addition,
+removal, rename, or ownership change of a Git-visible directory also requires
+`docs/RepositoryStructure.md`.
 
 | Repository change | README pair | Architecture | Reproducible workflow | Domain README | Project history | AGENTS/policy |
 |---|---|---|---|---|---|---|
@@ -35,10 +39,11 @@ the file is updated only when its stated content actually changes.
 | Change final-state, optimization, or model-control flow | If project scope changes | Required | If execution changes | If affected | Required | Usually no |
 | Add, remove, or change a data source, schema, processed contract, or validation receipt | Required | Required | Required | Required for `data_pipeline/` | Required | If data safety rules change |
 | Change `Snakefile`, rules, targets, profiles, or task scheduling | If main commands or scope change | Required | Required | If affected | Required when material | If scheduling rules change |
+| Change remote submission, dependency, monitoring, completion, synchronization, or accounting policy | If primary links or commands change | If scheduling flow changes | Required | Required for affected experiment domains | Required | Required |
 | Change Python, dependencies, environment manifests, platform compatibility, or accelerator policy | Required | If architecture is affected | Required | If affected | Required when material | If setup/safety rules change |
 | Change a command, entry point, required setup step, or path shown to users | Required | If ownership/flow changes | Required | Required where repeated | Required when material | Usually no |
 | Change log/output/cache/temp ownership or experiment provenance | Required | Required | Required | Required for affected domains | Required | Required if enforcement changes |
-| Promote a notebook to a formal experiment or add an experiment stage | Required | Required | Required | Required for notebooks/experiments | Required | If execution rules change |
+| Promote an exploratory prototype to a formal experiment or add an experiment stage | Required | Required | Required | Required for exploration/analysis/experiments | Required | If execution rules change |
 | Retire code, data, a workflow, or a study to `archive/` | Required if active scope changes | Required | If commands/targets change | If affected | Required | If archive policy changes |
 | Internal bug fix with no public contract, command, structure, or output change | Usually no | Usually no | No | No | Optional | No |
 | Documentation-only wording or formatting correction | Keep mirrors synchronized | If affected | If affected | If affected | No | If the policy itself changes |

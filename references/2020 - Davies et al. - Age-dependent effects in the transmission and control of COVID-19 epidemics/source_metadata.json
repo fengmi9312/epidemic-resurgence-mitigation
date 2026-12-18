@@ -1,0 +1,21 @@
+{
+  "title": "Age-dependent effects in the transmission and control of COVID-19 epidemics",
+  "doi": "10.1038/s41591-020-0962-9",
+  "landing_page": "https://www.nature.com/articles/s41591-020-0962-9",
+  "acquisition_source": "Nature Medicine publisher website",
+  "downloaded_at_utc": "2026-08-09T23:27:07.436955+00:00",
+  "files": [
+    {
+      "filename": "2020 - Davies et al. - Age-dependent effects in the transmission and control of COVID-19 epidemics.pdf",
+      "source_url": "https://www.nature.com/articles/s41591-020-0962-9.pdf",
+      "bytes": 21916486,
+      "sha256": "a8d30079629e1d4ce457b8407f27ac5ce9ea7a4b8fb7f155e7467acbff3bbd15"
+    },
+    {
+      "filename": "41591_2020_962_MOESM1_ESM.pdf",
+      "source_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41591-020-0962-9/MediaObjects/41591_2020_962_MOESM1_ESM.pdf",
+      "bytes": 372770,
+      "sha256": "38fd26dbafe7d818d20af088c1bb2724ce3fd390db58d3a11661be0f228adc87"
+    }
+  ]
+}

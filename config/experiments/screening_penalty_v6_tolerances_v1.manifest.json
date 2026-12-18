@@ -1,0 +1,391 @@
+{
+  "age_labels": [
+    "0-9",
+    "10-19",
+    "20-29",
+    "30-39",
+    "40-49",
+    "50-59",
+    "60-69",
+    "70+"
+  ],
+  "base_config": "config/experiments/free_screening_dynamics_v6.json",
+  "created_utc": "2026-11-15T19:52:01.225681+00:00",
+  "grid_count": 101,
+  "objective_weights": {
+    "cumulative_infections": [
+      0.12757997492831488,
+      0.13138060574190505,
+      0.14223586728416845,
+      0.12945756832577704,
+      0.1277359250132181,
+      0.13617088274884717,
+      0.10794589320826395,
+      0.09749328274950536
+    ],
+    "deaths": [
+      1.4787469581590307e-06,
+      4.528884229822885e-06,
+      1.6254683505563973e-05,
+      4.9211865974838814e-05,
+      0.00016446513708598038,
+      0.0005806185821560678,
+      0.0015018864163200692,
+      0.010231025119874183
+    ]
+  },
+  "points_per_r0": 104060401,
+  "population_weights": [
+    0.12757997492831488,
+    0.13138060574190505,
+    0.14223586728416845,
+    0.12945756832577704,
+    0.1277359250132181,
+    0.13617088274884717,
+    0.10794589320826395,
+    0.09749328274950536
+  ],
+  "reference_sources": [
+    {
+      "bytes": 24943,
+      "path": "outputs/screening_penalty_r0_sweep/v6/run_metadata.json",
+      "sha256": "a78aff2483cf163d2ad08e9999615710bf041bba4b793699a2b4da1f6e1fc3af"
+    },
+    {
+      "bytes": 439895,
+      "path": "outputs/screening_penalty_r0_sweep/v6/validation.json",
+      "sha256": "33ad0e8e7c43bc46f6e0c715d2006e886c363f73dd5ac5a897d631f633b88bbe"
+    },
+    {
+      "bytes": 1292872,
+      "path": "outputs/screening_penalty_r0_sweep/v6/cells/r0_030/cell.json",
+      "sha256": "8b22e93ab32322fb7d771fd6bac4499d38c29ecf431124f42a2b4ef97df8eb08"
+    },
+    {
+      "bytes": 1323696,
+      "path": "outputs/screening_penalty_r0_sweep/v6/cells/r0_090/cell.json",
+      "sha256": "aa7cd6b4d7df01a2f6cf66318877fc889419d87511dfcc35d2f6f207d07425a8"
+    }
+  ],
+  "reference_sweep_validation_warning_count": 4356,
+  "references": {
+    "3": {
+      "deaths": {
+        "on": 0.002156621585658273,
+        "post": 0.002156621585658273,
+        "rates": [
+          0.18715939422247052,
+          0.044182956870805645,
+          0.9999999796409189,
+          0.9999999765209865
+        ],
+        "s_on": [
+          0.4755896001332858,
+          0.2203206031647833,
+          0.30958759073150444,
+          0.33082895963465475,
+          0.4037612890825707,
+          0.5169728251459313,
+          0.7560594298994534,
+          0.8667508516921637
+        ]
+      }
+    },
+    "9": {
+      "cumulative_infections": {
+        "on": 0.7853386231116769,
+        "post": 0.7853386231116769,
+        "rates": [
+          0.617027154605091,
+          0.359791945479081,
+          0.9999998991199619,
+          0.9999997970958868
+        ],
+        "s_on": [
+          0.1838069869285882,
+          0.044118555181578034,
+          0.08323632208037013,
+          0.08398574523547253,
+          0.11769046083251389,
+          0.20170705069963069,
+          0.49036191840276255,
+          0.6900034400593819
+        ]
+      },
+      "deaths": {
+        "on": 0.004597737932815135,
+        "post": 0.004597737932815135,
+        "rates": [
+          0.7732448181365494,
+          0.30418539012142104,
+          0.9999999907158912,
+          0.9999999953275367
+        ],
+        "s_on": [
+          0.19927755274630643,
+          0.05619309267472328,
+          0.07290035733804467,
+          0.07687281349494413,
+          0.1129174958874779,
+          0.1950326580381685,
+          0.4856062969221102,
+          0.6925091222538309
+        ]
+      }
+    }
+  },
+  "source_records": [
+    {
+      "bytes": 2871,
+      "path": "config/experiments/free_screening_dynamics_v6.json",
+      "sha256": "049786076ffccefb9cfdb7f7f783d2c71a213db74c617f6dada0241b1f965944"
+    },
+    {
+      "bytes": 51629,
+      "path": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.metadata.json",
+      "sha256": "56a73e884ea99b0d017a3836ff499b308938e62d95c914f424bea19548dd29b5"
+    },
+    {
+      "bytes": 588737,
+      "path": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.npz",
+      "sha256": "aa48b80f7abce9b5ae57740f9332ead063156db191628c732958f9a5fb2f6760"
+    },
+    {
+      "bytes": 634,
+      "path": "data_assets/processed/age_region_mixing_inputs/prem2017_wpp2019/v3/complete.validation.json",
+      "sha256": "200045f53b86f8ffaa8a36cbf8f27182cbe5606fbe378fbcc4f4a0507d1d53cf"
+    },
+    {
+      "bytes": 3420,
+      "path": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/metadata.json",
+      "sha256": "82d3a296333ae1a9a737a615f94b1778e803557bd90e04772ba2d07e434158a9"
+    },
+    {
+      "bytes": 690,
+      "path": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/validation.json",
+      "sha256": "403b9dbb627af47e27e3f8afea7222c69abcdd83fd28aba32ccc1ff382577ba4"
+    },
+    {
+      "bytes": 89445,
+      "path": "data_assets/processed/life_expectancy/who2019_taiwanmoi2019/v1/yll_weights_model_age.csv",
+      "sha256": "581502fe7c33bc55ea906d871fd7fb15e4428360dba544f399093050ef0e3a0d"
+    },
+    {
+      "bytes": 6706,
+      "path": "experiments/free_screening_dynamics/configuration.py",
+      "sha256": "f1f25b3a5c126703afbc4dff477dda9ac56c3ee60df3ff61481e16b9fb5d2c8e"
+    },
+    {
+      "bytes": 13181,
+      "path": "experiments/free_screening_dynamics/model.py",
+      "sha256": "7e7d879b60506a1490bb5dcc8c87b99f2d2e523dc242cf7fcd07f4ff3fa2bf45"
+    },
+    {
+      "bytes": 20112,
+      "path": "experiments/screening_boundary_grid/full_space.py",
+      "sha256": "d5333daee5607082be98be375f1f3bb3403ff45d2e15372d313781d38715fee5"
+    },
+    {
+      "bytes": 1233,
+      "path": "experiments/screening_boundary_grid/full_space.sbatch",
+      "sha256": "03a3a9c84f5a962b8ebb1cb8dac63d867872e315bd8a8cb03b720e0ac9708922"
+    },
+    {
+      "bytes": 9457,
+      "path": "experiments/screening_boundary_grid/full_space_submit.py",
+      "sha256": "cfa763ed0149fce38bded258e4f5d162607ac684c98ceb4e33df9762a18ac15d"
+    },
+    {
+      "bytes": 617,
+      "path": "experiments/screening_profiles.py",
+      "sha256": "e5afa9ddaf7ec8bd99b136a1b575aee0fd383340f0167997e3d06c612a5dc53a"
+    },
+    {
+      "bytes": 11660,
+      "path": "experiments/second_wave_dynamics/configuration.py",
+      "sha256": "42f6103456074220bf9d9d19bdf1d4718d4150750ea4277067404e068a7cfac3"
+    },
+    {
+      "bytes": 0,
+      "path": "src/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 316,
+      "path": "src/age_region_closure/__init__.py",
+      "sha256": "4f192286ecaca4ee62d0614659432a8e3eaf6f6316482f4dc0f9a1c0797f6fb2"
+    },
+    {
+      "bytes": 4647,
+      "path": "src/age_region_closure/calculations.py",
+      "sha256": "22148a7b76f28601693a94fca105844cdb85ee50d4443301139314e2fc917c4a"
+    },
+    {
+      "bytes": 600,
+      "path": "src/data_loaders/__init__.py",
+      "sha256": "32f71991c75cc72c0c8457f4be08e8f16c27c49eb7065762b0239ecf62577992"
+    },
+    {
+      "bytes": 14493,
+      "path": "src/data_loaders/age_region_mixing.py",
+      "sha256": "4244d66ed2ee7f5bdd41071f90612193b6a89ed1fd8aedb3de040e84c14a999a"
+    },
+    {
+      "bytes": 964,
+      "path": "src/epidemiology/__init__.py",
+      "sha256": "c1381d2c0d3e6227cb35b0e09cf34cc339c81f1dd09854fb5529bea886102a93"
+    },
+    {
+      "bytes": 14071,
+      "path": "src/epidemiology/final_size.py",
+      "sha256": "d2bc9fbda2af52f4f56a0a6b123694ff6dfe57effe48b604cb34e55bd47027eb"
+    },
+    {
+      "bytes": 5304,
+      "path": "src/epidemiology/generation_interval.py",
+      "sha256": "e396787c2f17e56f4083f18ec1c6aaf1392d546f26b73ad625bad63cead438f4"
+    },
+    {
+      "bytes": 6480,
+      "path": "src/epidemiology/survival.py",
+      "sha256": "6061025cd188fde81fbfb1ffa3f37642f21a2e69bfe40d92b999692e8a2b9a3d"
+    },
+    {
+      "bytes": 4511,
+      "path": "src/epidemiology/transmission.py",
+      "sha256": "dd9e27a156655266786fe91972a843baeff6978dce939e019e8087bfc5c0183a"
+    },
+    {
+      "bytes": 875,
+      "path": "src/final_state/__init__.py",
+      "sha256": "35b66b68fdbd928677b750a0a78318c2786e2600fd8a01bbbd532e6fe7bce7f9"
+    },
+    {
+      "bytes": 1318,
+      "path": "src/final_state/diagnostics.py",
+      "sha256": "02f405baaaaecc09e74f557f5f09ee6fe10e66623e25962b69778e737a1ce30f"
+    },
+    {
+      "bytes": 6668,
+      "path": "src/final_state/inputs.py",
+      "sha256": "66632ba816334b6c671247e6df3e2e3692833726a539dbe5c77cd517de93ef94"
+    },
+    {
+      "bytes": 8687,
+      "path": "src/final_state/prediction.py",
+      "sha256": "c8e72459dd95a060aef866102a502f873fb7dc03c514d1d9fa665212d80bc85d"
+    },
+    {
+      "bytes": 285,
+      "path": "src/models/__init__.py",
+      "sha256": "fcf67a9ca894cfc5791e0d96c0a93b2d1a0e6d1d24b1a3d32288a292b642ed0f"
+    },
+    {
+      "bytes": 74,
+      "path": "src/models/_mixins/__init__.py",
+      "sha256": "a94431e3111e41d369999350fa0e3c702750a76bb92992975df882ca6934f794"
+    },
+    {
+      "bytes": 3079,
+      "path": "src/models/_mixins/age_region_contacts.py",
+      "sha256": "b7fdf0ca92656bb3994d6999d45b0481e31d4855dbbfc0b25c1f6c857a8045ed"
+    },
+    {
+      "bytes": 2260,
+      "path": "src/models/_mixins/closure.py",
+      "sha256": "3c3b2c1d6ceb67de9d822e7b7f2267f29d08dbf270f6e34d39ecd61545215990"
+    },
+    {
+      "bytes": 7337,
+      "path": "src/models/_mixins/dynamics.py",
+      "sha256": "bf591093fbdf2049f544d20b76eb40944d82ddf61023b364b0714b67ccdcb967"
+    },
+    {
+      "bytes": 2456,
+      "path": "src/models/_mixins/prevaccination.py",
+      "sha256": "3579190c001a39f36c2bf26c807f49e6bfa6cb613328055f88f1ee8f4b2623b4"
+    },
+    {
+      "bytes": 8088,
+      "path": "src/models/_mixins/screening.py",
+      "sha256": "f84814c4e317873c60a01f9e01f67ad626f371ec142eba3c6688da46d7b829f1"
+    },
+    {
+      "bytes": 2837,
+      "path": "src/models/age_region_closure.py",
+      "sha256": "5551c5772acbae5bfcc224edd0a8a2d04c496bf6a8a236c3858c46b80ac80e07"
+    },
+    {
+      "bytes": 4066,
+      "path": "src/models/age_region_screening.py",
+      "sha256": "03f163f6222179c16f62d30a29cc1ee274c378d0602a295065dcf01a89ef8ccf"
+    },
+    {
+      "bytes": 692,
+      "path": "src/optimizers/__init__.py",
+      "sha256": "5a25b312790b80fd128011eaf7d0efd862bec4cd1b7fe38fae7f128a86a3a915"
+    },
+    {
+      "bytes": 4771,
+      "path": "src/optimizers/closure.py",
+      "sha256": "f2549bf0e97dc862d30768b5d0e69c9230df0ca2f286b9fb057118ae81cbe3a9"
+    },
+    {
+      "bytes": 4103,
+      "path": "src/optimizers/screening.py",
+      "sha256": "09aebf08367a7221f898b9e7656b94ad94a291669500a70df103fa2ae351a04a"
+    },
+    {
+      "bytes": 18371,
+      "path": "src/optimizers/search.py",
+      "sha256": "6af3ccd0d030284ecba2e26bbb552dbe39db793f4cc9abcb309ec50a7b93545c"
+    },
+    {
+      "bytes": 604,
+      "path": "src/prevaccination/__init__.py",
+      "sha256": "69f7e1fe4fcc1bd0e30f2176a26dd04ec7509c77c854a44882d9e161ec7200d6"
+    },
+    {
+      "bytes": 4540,
+      "path": "src/prevaccination/calculations.py",
+      "sha256": "6a1a098a9e83389bf54d19e282994077356b7089a6d108f5d3df5e5a1b3347be"
+    },
+    {
+      "bytes": 6281,
+      "path": "src/prevaccination/problems.py",
+      "sha256": "3af411d6f99840d6ffb2052b3c87cc73851d9ca3b367c1d3f8a6950fd9b55b45"
+    },
+    {
+      "bytes": 64,
+      "path": "src/support/__init__.py",
+      "sha256": "896c20672c9e182bb4ea0086645b3c90b5038cde176ed59aaa795da01d867f5b"
+    },
+    {
+      "bytes": 2634,
+      "path": "src/support/tensors.py",
+      "sha256": "8932873818e5fb68bfe44ca42eae59a76cde2a2e388e1e456a6e4257d830718b"
+    },
+    {
+      "bytes": 19996,
+      "path": "experiments/screening_boundary_grid/penalty_tolerances.py",
+      "sha256": "f832b4d81caed18cbaf6648b63563c336bf1947d402c20f74878422beef5f5ec"
+    },
+    {
+      "bytes": 6947,
+      "path": "experiments/screening_boundary_grid/penalty_tolerance_submit.py",
+      "sha256": "2bbe6669770830a7318edd368a7d328b3b6c0830ce9378b6b5249d18ee79e6ae"
+    },
+    {
+      "bytes": 1116,
+      "path": "experiments/screening_boundary_grid/penalty_tolerance.sbatch",
+      "sha256": "f9bb0b28997c273bde93800258b0d6ec9f394585f51b8e89b980490ee143423d"
+    }
+  ],
+  "study": "screening_penalty_v6_tolerances",
+  "tolerances": [
+    0.01,
+    0.02,
+    0.05
+  ],
+  "version": "v1"
+}
